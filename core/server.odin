@@ -59,20 +59,22 @@ server_start :: proc(port: int) -> net.Network_Error {
 	}
 }
 
-request_read :: proc(socket: net.TCP_Socket) -> (req: Request, ok: bool) {
-	buf := make([dynamic]byte, 0, 8192)
+// Bytes from the socket into `buf` until it holds `enough` (false: the socket closed or failed).
+socket_read :: proc(socket: net.TCP_Socket, buf: ^[dynamic]byte, enough: int) -> bool {
 	chunk: [8192]byte
-	head_end := -1
-	for head_end < 0 {
+	for len(buf) < enough {
 		n, err := net.recv_tcp(socket, chunk[:])
-		if err != nil || n == 0 do return
-		append(&buf, ..chunk[:n])
-		head_end = strings.index(string(buf[:]), "\r\n\r\n")
-		if head_end < 0 && len(buf) > HEAD_MAX do return
+		if err != nil || n == 0 do return false
+		append(buf, ..chunk[:n])
 	}
-	lines := strings.split(string(buf[:head_end]), "\r\n")
+	return true
+}
+
+// The request line and headers: method, path (decoded), query and lower-case header names.
+head_parse :: proc(head: string, req: ^Request) -> bool {
+	lines := strings.split(head, "\r\n")
 	first := strings.split(lines[0], " ")
-	if len(first) < 2 do return
+	if len(first) < 2 do return false
 	req.method = first[0]
 	target := first[1]
 	query := ""
@@ -80,22 +82,29 @@ request_read :: proc(socket: net.TCP_Socket) -> (req: Request, ok: bool) {
 	req.path = net.percent_decode(target) or_else target
 	for pair in strings.split(query, "&") {
 		key, _, value := strings.partition(pair, "=")
-		if key != "" {
-			req.query[net.percent_decode(key) or_else key] = net.percent_decode(value) or_else value
-		}
+		if key == "" do continue
+		req.query[net.percent_decode(key) or_else key] = net.percent_decode(value) or_else value
 	}
 	for line in lines[1:] {
 		name, _, value := strings.partition(line, ":")
 		req.headers[strings.to_lower(strings.trim_space(name))] = strings.trim_space(value)
 	}
+	return true
+}
+
+request_read :: proc(socket: net.TCP_Socket) -> (req: Request, ok: bool) {
+	buf := make([dynamic]byte, 0, 8192)
+	head_end := -1
+	for head_end < 0 {
+		if !socket_read(socket, &buf, len(buf) + 1) do return
+		head_end = strings.index(string(buf[:]), "\r\n\r\n")
+		if head_end < 0 && len(buf) > HEAD_MAX do return
+	}
+	if !head_parse(string(buf[:head_end]), &req) do return
 	length := strconv.parse_int(req.headers["content-length"] or_else "0") or_else -1
 	if length < 0 || length > BODY_MAX do return
 	start := head_end + 4
-	for len(buf) - start < length {
-		n, err := net.recv_tcp(socket, chunk[:])
-		if err != nil || n == 0 do return
-		append(&buf, ..chunk[:n])
-	}
+	if !socket_read(socket, &buf, start + length) do return
 	req.body = buf[start:start + length]
 	req.socket = socket
 	return req, true
