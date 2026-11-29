@@ -65,7 +65,6 @@ off this list. Made 2026-11-24 from the check; nothing here was renamed without 
 - `result_compare`: result not in the list
 - `select_toggle`: verb 'toggle' isn't in the closed list; select not in the list
 - `send_dismiss_ask`: verb 'ask' isn't in the closed list; dismiss not in the list
-- `send_failed`: verb 'failed' isn't in the closed list
 - `side_width`: verb 'width' isn't in the closed list; side not in the list
 - `site_bar_render`: bar not in the list
 - `site_view_toggle`: verb 'toggle' isn't in the closed list
