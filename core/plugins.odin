@@ -129,53 +129,100 @@ atoi :: proc(s: string) -> int {
 	return n
 }
 
-plugin_list :: proc() -> (string, Error) {
+// Every plugin id in any copy's folder, once.
+plugin_id_list :: proc() -> [dynamic]string {
 	ids: [dynamic]string
 	for copy in Copy {
 		entries, _ := os.read_all_directory_by_path(copy_dir(copy), context.allocator)
-		for e in entries do if e.type == .Directory && !slice.contains(ids[:], e.name) do append(
-			&ids,
-			e.name,
+		for e in entries {
+			if e.type == .Directory && !slice.contains(ids[:], e.name) do append(&ids, e.name)
+		}
+	}
+	return ids
+}
+
+// The plugin's other copies (not the running one), with their versions, as JSON items.
+other_copies_format :: proc(id: string, running: Copy) -> string {
+	others := strings.builder_make()
+	for copy in Copy do if copy != running {
+		m, _ := manifest_read(join(copy_dir(copy), id))
+		if m == nil do continue
+		fmt.sbprintf(
+			&others,
+			`%s{{"copy":%q,"version":%s}}`,
+			strings.builder_len(others) > 0 ? "," : "",
+			COPY_NAMES[copy],
+			quote(text_get(m, "version")),
 		)
 	}
+	return strings.to_string(others)
+}
+
+// One plugin's item in the listing: the running copy's manifest (or why it can't be read), its
+// other copies, and whether your copy was changed outside the app.
+plugin_item_format :: proc(id: string, running: Copy) -> string {
+	dir := join(copy_dir(running), id)
+	_, manifest := manifest_read(dir)
+	recorded := revision_recorded(dir)
+	changed := running == .Yours && recorded != "" && recorded != folder_revision(dir)
+	ITEM :: `{{"id":%s,"copy":%q,"manifest":%s,"other_copies":[%s],"changed_outside":%v%s}}`
+	missing := manifest == ""
+	problem := missing ? `,"error":"plugin.json is missing or not JSON"` : ""
+	body := missing ? "null" : manifest
+	copies := other_copies_format(id, running)
+	return fmt.tprintf(ITEM, quote(id), COPY_NAMES[running], body, copies, changed, problem)
+}
+
+plugin_list :: proc() -> (string, Error) {
 	b := strings.builder_make()
 	strings.write_byte(&b, '[')
 	n := 0
-	for id in ids {
+	for id in plugin_id_list() {
 		running, ok := copy_running(id, false)
 		updated, yours := join(copy_dir(.Updated), id), join(copy_dir(.Yours), id)
-		elsewhere := os.exists(updated) || os.exists(yours)
-		if !ok && !elsewhere {
-			continue
-		}
-		dir := join(copy_dir(running), id)
-		_, manifest := manifest_read(dir)
-		others := strings.builder_make()
-		for copy in Copy do if copy != running {
-			m, _ := manifest_read(join(copy_dir(copy), id))
-			if m != nil {
-				fmt.sbprintf(
-					&others,
-					`%s{{"copy":%q,"version":%s}}`,
-					strings.builder_len(others) > 0 ? "," : "",
-					COPY_NAMES[copy],
-					quote(text_get(m, "version")),
-				)
-			}
-		}
-		recorded := revision_recorded(dir)
-		changed := running == .Yours && recorded != "" && recorded != folder_revision(dir)
-		ITEM :: `%s{{"id":%s,"copy":%q,"manifest":%s,"other_copies":[%s],"changed_outside":%v%s}}`
-		missing := manifest == ""
-		problem := missing ? `,"error":"plugin.json is missing or not JSON"` : ""
-		body := missing ? "null" : manifest
-		sep := n > 0 ? "," : ""
-		copies := strings.to_string(others)
-		fmt.sbprintf(&b, ITEM, sep, quote(id), COPY_NAMES[running], body, copies, changed, problem)
+		if !ok && !os.exists(updated) && !os.exists(yours) do continue
+		fmt.sbprintf(&b, "%s%s", n > 0 ? "," : "", plugin_item_format(id, running))
 		n += 1
 	}
 	strings.write_byte(&b, ']')
 	return strings.to_string(b), {}
+}
+
+// Going back: the copy it replaced swapped with the one in use (yours first, then the update's).
+plugin_previous_set :: proc(id: string) -> (string, Error) {
+	for copy in ([]Copy{.Yours, .Updated}) {
+		current, previous := join(copy_dir(copy), id), join(copy_dir(copy, true), id)
+		if !os.exists(previous) do continue
+		swap := fmt.tprintf("%s.swap", current)
+		os.rename(current, swap)
+		os.rename(previous, current)
+		os.rename(swap, previous)
+		revision_set(current, folder_revision(current))
+		return fmt.tprintf(`{{"id":%s}}`, quote(id)), {}
+	}
+	return "", {"not_found", "there is no earlier version of this plugin to go back to"}
+}
+
+// The files' names are plain, and from a catalogue entry every file is there and matches its hash.
+files_verify :: proc(id: string, files, entry: Object) -> Error {
+	hashes := object_get(entry, "hashes")
+	for name, value in files {
+		if strings.contains(name, "..") || strings.has_prefix(name, "/") {
+			return {"invalid_argument", fmt.tprintf("bad file name %q", name)}
+		}
+		if entry == nil do continue
+		want := text_get(hashes, name)
+		got := revision_get(transmute([]byte)string(value.(json.String) or_else ""))
+		if want == "" || want != got {
+			return {"permission_denied", fmt.tprintf("%s/%s doesn't match the catalogue's hash", id, name)}
+		}
+	}
+	if entry != nil {
+		for name in hashes do if name not_in files {
+			return {"invalid_argument", fmt.tprintf("%s/%s is missing", id, name)}
+		}
+	}
+	return {}
 }
 
 // Write a plugin whole. From a catalogue entry, every file must match its hash (S3) and the
@@ -184,42 +231,13 @@ plugin_list :: proc() -> (string, Error) {
 plugin_write :: proc(d: Object) -> (string, Error) {
 	id := text_get(d, "plugin")
 	if !id_verify(id) do return "", {"invalid_argument", fmt.tprintf("bad plugin id %q", id)}
-	if flag_get(d, "previous") {
-		for copy in ([]Copy{.Yours, .Updated}) {
-			current, previous := join(copy_dir(copy), id), join(copy_dir(copy, true), id)
-			if !os.exists(previous) do continue
-			swap := fmt.tprintf("%s.swap", current)
-			os.rename(current, swap)
-			os.rename(previous, current)
-			os.rename(swap, previous)
-			revision_set(current, folder_revision(current))
-			return fmt.tprintf(`{{"id":%s}}`, quote(id)), {}
-		}
-		return "", {"not_found", "there is no earlier version of this plugin to go back to"}
-	}
+	if flag_get(d, "previous") do return plugin_previous_set(id)
 	files := object_get(d, "files")
 	if files == nil || "plugin.json" not_in files {
 		return "", {"invalid_argument", fmt.tprintf("%s has no plugin.json", id)}
 	}
 	entry := object_get(d, "entry")
-	hashes := object_get(entry, "hashes")
-	for name, value in files {
-		if strings.contains(name, "..") || strings.has_prefix(name, "/") {
-			return "", {"invalid_argument", fmt.tprintf("bad file name %q", name)}
-		}
-		if entry == nil do continue
-		want := text_get(hashes, name)
-		got := revision_get(transmute([]byte)string(value.(json.String) or_else ""))
-		if want == "" || want != got {
-			message := fmt.tprintf("%s/%s doesn't match the catalogue's hash", id, name)
-			return "", {"permission_denied", message}
-		}
-	}
-	if entry != nil {
-		for name in hashes do if name not_in files {
-			return "", {"invalid_argument", fmt.tprintf("%s/%s is missing", id, name)}
-		}
-	}
+	if err := files_verify(id, files, entry); err.code != "" do return "", err
 	copy: Copy = entry != nil ? .Updated : .Yours
 	dir, previous := join(copy_dir(copy), id), join(copy_dir(copy, true), id)
 	if os.exists(dir) {
@@ -230,8 +248,7 @@ plugin_write :: proc(d: Object) -> (string, Error) {
 	for name, value in files {
 		text := string(value.(json.String) or_else "")
 		if err := text_write(join(dir, name), transmute([]byte)text); err != nil {
-			message := fmt.tprintf("could not write %s/%s (%v)", id, name, err)
-			return "", {"permission_denied", message}
+			return "", {"permission_denied", fmt.tprintf("could not write %s/%s (%v)", id, name, err)}
 		}
 	}
 	revision_set(dir, folder_revision(dir))
