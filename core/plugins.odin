@@ -14,11 +14,11 @@ import "core:os"
 import "core:slice"
 import "core:strings"
 
-// The catalogue's public keys, main and backup (S8). They're made on the phone; until they are
-// set here, no catalogue is accepted.
+// The catalogue's public keys, main and backup (S8), made on the phone with
+// scripts/catalogue_sign.py --new-key (2026-11-29).
 PUBLIC_KEYS :: [2]string{
-	"0000000000000000000000000000000000000000000000000000000000000000",
-	"0000000000000000000000000000000000000000000000000000000000000000",
+	"c4520ffb2188043ab7fed3f890aa812030e843d2f291b6dd76b329daa68969c5",
+	"bb883db1bc5d9db60c4a8036afe4fa944f27924c31c9c2426df26b2ec0b8c024",
 }
 
 Copy :: enum { Built_In, Updated, Yours }
