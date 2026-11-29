@@ -89,6 +89,25 @@ route :: proc(req: ^Request) -> Response {
 }
 
 // One call: its envelope parsed, checked against the core's calls, run, and answered.
+// The core's calls by name.
+call_answer :: proc(name: string, data: Object) -> (string, Error) {
+	switch name {
+	case "file_read":        return file_read(data)
+	case "file_write":       return file_write(data)
+	case "file_move":        return file_move(data)
+	case "file_delete":      return file_delete(data)
+	case "file_list":        return file_list(data)
+	case "file_find":        return file_find(data)
+	case "log_read":         return log_read()
+	case "chats_folder_get": return chats_folder_get()
+	case "catalogue_verify": return catalogue_verify(data)
+	case "plugin_list":      return plugin_list()
+	case "plugin_write":     return plugin_write(data)
+	case "plugin_remove":    return plugin_remove(data)
+	}
+	return "", {"unimplemented", fmt.tprintf("no call %s here", name)}
+}
+
 call_run :: proc(body: []byte) -> Response {
 	envelope, ok := object_parse(body)
 	if !ok {
@@ -98,25 +117,7 @@ call_run :: proc(body: []byte) -> Response {
 		)
 	}
 	id := text_get(envelope, "id")
-	name := text_get(envelope, "name")
-	data := object_get(envelope, "data")
-	result: string
-	err: Error
-	switch name {
-	case "file_read":        result, err = file_read(data)
-	case "file_write":       result, err = file_write(data)
-	case "file_move":        result, err = file_move(data)
-	case "file_delete":      result, err = file_delete(data)
-	case "file_list":        result, err = file_list(data)
-	case "file_find":        result, err = file_find(data)
-	case "log_read":         result, err = log_read()
-	case "chats_folder_get": result, err = chats_folder_get()
-	case "catalogue_verify": result, err = catalogue_verify(data)
-	case "plugin_list":      result, err = plugin_list()
-	case "plugin_write":     result, err = plugin_write(data)
-	case "plugin_remove":    result, err = plugin_remove(data)
-	case:                    err = {"unimplemented", fmt.tprintf("no call %s here", name)}
-	}
+	result, err := call_answer(text_get(envelope, "name"), object_get(envelope, "data"))
 	if err.code != "" do return json_response(200, error_format(id, err))
 	return json_response(
 		200,

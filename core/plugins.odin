@@ -214,7 +214,8 @@ files_verify :: proc(id: string, files, entry: Object) -> Error {
 		want := text_get(hashes, name)
 		got := revision_get(transmute([]byte)string(value.(json.String) or_else ""))
 		if want == "" || want != got {
-			return {"permission_denied", fmt.tprintf("%s/%s doesn't match the catalogue's hash", id, name)}
+			message := fmt.tprintf("%s/%s doesn't match the catalogue's hash", id, name)
+			return {"permission_denied", message}
 		}
 	}
 	if entry != nil {
@@ -248,7 +249,8 @@ plugin_write :: proc(d: Object) -> (string, Error) {
 	for name, value in files {
 		text := string(value.(json.String) or_else "")
 		if err := text_write(join(dir, name), transmute([]byte)text); err != nil {
-			return "", {"permission_denied", fmt.tprintf("could not write %s/%s (%v)", id, name, err)}
+			message := fmt.tprintf("could not write %s/%s (%v)", id, name, err)
+			return "", {"permission_denied", message}
 		}
 	}
 	revision_set(dir, folder_revision(dir))

@@ -419,42 +419,40 @@ file_list :: proc(d: Object) -> (string, Error) {
 
 // The turns that hold every word and phrase (in the chat's name, the message or the reply), read
 // from each chat's turns.json (#212: no readable file is parsed).
+// One chat's messages that have every wanted word (in its name, your text or the reply), as
+// items written into `b`; answers how many there are now.
+chat_turns_find :: proc(b: ^strings.Builder, base, chat: string, wanted: []string, n: int) -> int {
+	n := n
+	meta_data, _ := os.read_entire_file(join(base, chat, "meta.json"), context.allocator)
+	meta, _ := object_parse(meta_data)
+	turns_data, err := os.read_entire_file(join(base, chat, "turns.json"), context.allocator)
+	if err != nil do return n
+	turns, _ := json.parse(turns_data, parse_integers = true)
+	for t in turns.(json.Array) or_else nil {
+		turn := t.(json.Object) or_else nil
+		name, message, reply := text_get(meta, "name"), text_get(turn, "message"), text_get(turn, "reply")
+		parts := []string{name, message, reply}
+		if !words_found(wanted, strings.to_lower(strings.join(parts, " "))) do continue
+		item := `%s{{"chat":%s,"turn":%s}}`
+		fmt.sbprintf(b, item, n > 0 ? "," : "", quote(chat), value_format(turn))
+		n += 1
+	}
+	return n
+}
+
 file_find :: proc(d: Object) -> (string, Error) {
 	wanted: [dynamic]string
-	for key in ([]string{"words", "phrases"}) do for w in list_get(d, key) do append(
-		&wanted,
-		strings.to_lower(string(w.(json.String) or_else "")),
-	)
+	for key in ([]string{"words", "phrases"}) {
+		for w in list_get(d, key) {
+			append(&wanted, strings.to_lower(string(w.(json.String) or_else "")))
+		}
+	}
 	base := join(chats_dir(), ".promptpipe/chats")
 	chats, _ := os.read_all_directory_by_path(base, context.allocator)
 	b := strings.builder_make()
 	strings.write_byte(&b, '[')
 	n := 0
-	for chat in chats {
-		meta_data, _ := os.read_entire_file(join(base, chat.name, "meta.json"), context.allocator)
-		meta, _ := object_parse(meta_data)
-		turns_data, err := os.read_entire_file(
-			join(base, chat.name, "turns.json"),
-			context.allocator,
-		)
-		if err != nil do continue
-		turns, _ := json.parse(turns_data, parse_integers = true)
-		for t in turns.(json.Array) or_else nil {
-			turn := t.(json.Object) or_else nil
-			name := text_get(meta, "name")
-			parts := []string{name, text_get(turn, "message"), text_get(turn, "reply")}
-			all := strings.to_lower(strings.join(parts, " "))
-			if !words_found(wanted[:], all) do continue
-			fmt.sbprintf(
-				&b,
-				`%s{{"chat":%s,"turn":%s}}`,
-				n > 0 ? "," : "",
-				quote(chat.name),
-				value_format(turn),
-			)
-			n += 1
-		}
-	}
+	for chat in chats do n = chat_turns_find(&b, base, chat.name, wanted[:], n)
 	strings.write_byte(&b, ']')
 	return strings.to_string(b), {}
 }
