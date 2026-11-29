@@ -365,3 +365,70 @@ Proposed: `iske` (the layout language and its library, like `repo` for git), `ef
 - `iske_screen_open`: iske not in the list
 - `iske_screen_set`: iske not in the list
 - `theme_dark_get`: dark not in the list
+
+
+## runtime-screen, all on Iske (Prism, 2026-11-29; not tested, up for refinement)
+
+The full Iske screen's helpers, logged so the check passes while Gtex tests the build. Many are
+named in the layout files, so a rename touches layouts too; renames to the closed verbs (pick ->
+set, of -> get, row/item -> build, reset/clear -> set, reopen -> open, go -> navigate, put -> set,
+here/linked/changed -> verify or get) are proposed for after the test, not done yet.
+
+- `app_texts_get` (runtime-screen/app-data.js): texts not in the list
+- `block_flip` (runtime-screen/sheet-writes.js): verb 'flip' isn't in the closed list
+- `change_answer` (runtime-screen/screen-functions.js): verb 'answer' isn't in the closed list
+- `chat_pin_set` (runtime-screen/actions.js): pin not in the list
+- `chip_pick` (runtime-screen/sheet-writes.js): verb 'pick' isn't in the closed list; chip not in the list
+- `commands_at` (runtime-screen/sheet-data.js): verb 'at' isn't in the closed list; commands not in the list
+- `deep_remove` (runtime-screen/sheet-functions.js): deep not in the list
+- `entry_item` (runtime-screen/find.js): verb 'item' isn't in the closed list
+- `extra_run` (runtime-screen/sheet-functions.js): extra not in the list
+- `extra_text_get` (runtime-screen/sheets.js): extra not in the list
+- `find_pick` (runtime-screen/find.js): verb 'pick' isn't in the closed list
+- `fns_get` (runtime-screen/mount.js): fns not in the list
+- `folder_of` (runtime-screen/sheet-data.js): verb 'of' isn't in the closed list
+- `guide_end_check` (runtime-screen/mount.js): verb 'check' isn't in the closed list; end not in the list
+- `help_off` (runtime-screen/screen-functions.js): verb 'off' isn't in the closed list
+- `history_get` (runtime-screen/info-data.js): history not in the list
+- `host_put` (runtime-screen/screen.js): verb 'put' isn't in the closed list; host not in the list
+- `in_box` (runtime-screen/screen.js): verb 'box' isn't in the closed list
+- `installed_item` (runtime-screen/plugin-data.js): verb 'item' isn't in the closed list; installed not in the list
+- `label_of` (runtime-screen/profile-data.js): verb 'of' isn't in the closed list
+- `log_shown_get` (runtime-screen/info-data.js): shown not in the list
+- `model_own` (runtime-screen/sheet-functions.js): verb 'own' isn't in the closed list
+- `models_get` (runtime-screen/sheet-data.js): models not in the list
+- `models_list_get` (runtime-screen/sheet-data.js): models not in the list
+- `modes_set` (runtime-screen/mount.js): modes not in the list
+- `move_to` (runtime-screen/sheet-functions.js): verb 'to' isn't in the closed list
+- `nav_answer` (runtime-screen/mount.js): verb 'answer' isn't in the closed list; nav not in the list
+- `nav_get` (runtime-screen/mount.js): nav not in the list
+- `offers_get` (runtime-screen/plugin-data.js): offers not in the list
+- `page_dot_get` (runtime-screen/app-data.js): dot not in the list
+- `page_names_get` (runtime-screen/app-data.js): names not in the list
+- `page_pick` (runtime-screen/mount.js): verb 'pick' isn't in the closed list
+- `page_reload` (runtime-screen/screen-functions.js): verb 'reload' isn't in the closed list
+- `page_shown_get` (runtime-screen/app-data.js): shown not in the list
+- `parts_get` (runtime-screen/sheets.js): parts not in the list
+- `plugin_flags_get` (runtime-screen/plugin-data.js): flags not in the list
+- `plugin_row` (runtime-screen/plugin-functions.js): verb 'row' isn't in the closed list
+- `plugins_reopen` (runtime-screen/sheet-writes.js): verb 'reopen' isn't in the closed list
+- `prompt_new` (runtime-screen/profile-functions.js): verb 'new' isn't in the closed list
+- `repeats_remove` (runtime-screen/sheet-functions.js): repeats not in the list
+- `section_extras_get` (runtime-screen/sheets.js): extras not in the list
+- `segment_row` (sub-chats/sub-chats.js): verb 'row' isn't in the closed list; segment not in the list
+- `sheet_go` (runtime-screen/plugin-functions.js): verb 'go' isn't in the closed list
+- `sheet_of` (runtime-screen/profile-functions.js): verb 'of' isn't in the closed list
+- `sheet_top_get` (runtime-screen/sheets.js): top not in the list
+- `shown_get` (runtime-screen/screen-functions.js): shown not in the list
+- `site_chat_here` (runtime-screen/screen-functions.js): verb 'here' isn't in the closed list
+- `site_chat_linked` (runtime-screen/screen-functions.js): verb 'linked' isn't in the closed list
+- `store_changed` (runtime-screen/mount.js): verb 'changed' isn't in the closed list
+- `toast_top_get` (runtime-screen/screen-functions.js): top not in the list
+- `toggles_reset` (runtime-screen/profile-functions.js): verb 'reset' isn't in the closed list
+- `turn_note_run` (runtime-screen/screen-functions.js): note not in the list
+- `turn_of` (runtime-screen/plugin-functions.js): verb 'of' isn't in the closed list
+- `typed_clear` (runtime-screen/commands.js): verb 'clear' isn't in the closed list; typed not in the list
+- `typed_get` (runtime-screen/app-data.js): typed not in the list
+- `typed_keep` (runtime-screen/commands.js): verb 'keep' isn't in the closed list; typed not in the list
+- `typed_save` (runtime-screen/sheet-writes.js): typed not in the list
+- `typed_set` (runtime-screen/commands.js): typed not in the list
