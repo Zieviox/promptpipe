@@ -189,7 +189,7 @@ plugin_list :: proc() -> (string, Error) {
 }
 
 // Going back: the copy it replaced swapped with the one in use (yours first, then the update's).
-plugin_previous_set :: proc(id: string) -> (string, Error) {
+plugin_copy_set :: proc(id: string) -> (string, Error) {
 	for copy in ([]Copy{.Yours, .Updated}) {
 		current, previous := join(copy_dir(copy), id), join(copy_dir(copy, true), id)
 		if !os.exists(previous) do continue
@@ -231,7 +231,7 @@ files_verify :: proc(id: string, files, entry: Object) -> Error {
 plugin_write :: proc(d: Object) -> (string, Error) {
 	id := text_get(d, "plugin")
 	if !id_verify(id) do return "", {"invalid_argument", fmt.tprintf("bad plugin id %q", id)}
-	if flag_get(d, "previous") do return plugin_previous_set(id)
+	if flag_get(d, "previous") do return plugin_copy_set(id)
 	files := object_get(d, "files")
 	if files == nil || "plugin.json" not_in files {
 		return "", {"invalid_argument", fmt.tprintf("%s has no plugin.json", id)}

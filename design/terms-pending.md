@@ -346,3 +346,14 @@ to the closed verbs already. Each is Gtex's call like the rest of this list.
 - `watch_start` (runtime-site/routine.js): watch not in the list
 - `watch_stop` (runtime-site/routine.js): watch not in the list
 - `profile_first_create` (runtime-storage/storage.js): first not in the list
+
+## runtime-screen (Iske)
+
+Nouns the Iske screen (Settings > Look, preview) needs; the verbs are already the closed list's.
+Proposed: `iske` (the layout language and its library, like `repo` for git), `effect` (what Iske asks the app to do after a tap), `dark` (the theme's mode as yes/no).
+
+- `effect_run`: effect not in the list
+- `iske_layer_close`: iske not in the list
+- `iske_screen_open`: iske not in the list
+- `iske_screen_set`: iske not in the list
+- `theme_dark_get`: dark not in the list
