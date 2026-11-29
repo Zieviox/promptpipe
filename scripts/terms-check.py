@@ -159,10 +159,10 @@ def names_check(show):
                                 problems.append((e, where(path, n), "an event outside the seven"))
     # saved Turn fields (setting keys aren't checked: 3-terms.md makes the schema their list)
     send = open(os.path.join(PLUGINS, "runtime-send", "send.js"), encoding="utf-8").read()
-    i = send.index("  const turn = {")
-    for field in re.findall(r"^\s+([a-z_]+)[:,]", send[i:send.index("};", i)], re.M):
+    i = send.index("const turn_build = ")
+    for field in re.findall(r"^\s+([a-z_]+)[:,]", send[i:send.index("});", i)], re.M):
         if f"`{field}`" not in terms:
-            problems.append((field, "runtime-send/send.js (turn_save)", "a saved Turn field not in the list"))
+            problems.append((field, "runtime-send/send.js (turn_build)", "a saved Turn field not in the list"))
     # the port contract (as name-check.py)
     ports = open(os.path.join(design, "4-ports.md"), encoding="utf-8").read()
     for c in re.findall(r"^\| `([a-z_]+)` \|", ports[:ports.index("## The events")], re.M):

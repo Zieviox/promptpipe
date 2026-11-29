@@ -27,7 +27,6 @@ off this list. Made 2026-11-24 from the check; nothing here was renamed without 
 - `draft_get`: draft not in the list
 - `draft_set`: draft not in the list
 - `draft_type`: verb 'type' isn't in the closed list; draft not in the list
-- `draws_get`: draws not in the list
 - `drop_run`: drop not in the list
 - `error_words`: verb 'words' isn't in the closed list
 - `files_attach`: verb 'attach' isn't in the closed list
@@ -285,3 +284,65 @@ off this list. Made 2026-11-24 from the check; nothing here was renamed without 
 ## openai
 
 - `response_check`: verb 'check' isn't in the closed list; response not in the list
+
+## The rewrite's fixes and refine pass (Spec Ops, 2026-11-28 and 29; not tested, up for refinement)
+
+Names the fixes for H2-H6 and the refine pass on Assay's plan brought in; the obvious ones were renamed
+to the closed verbs already. Each is Gtex's call like the rest of this list.
+
+- `chunk_send` (core/api.odin): chunk not in the list
+- `job_free` (core/api.odin): verb 'free' isn't in the closed list
+- `job_leave` (core/api.odin): verb 'leave' isn't in the closed list
+- `job_parts_wait` (core/api.odin): verb 'wait' isn't in the closed list; parts not in the list
+- `chunks_copy` (core/files.odin): chunks not in the list
+- `copy_failed` (core/files.odin): verb 'failed' isn't in the closed list
+- `use_refused` (core/files.odin): verb 'refused' isn't in the closed list; use not in the list
+- `chunk_text_build` (memory/memory.js): chunk not in the list
+- `finest_get` (memory/memory.js): finest not in the list
+- `levels_save` (memory/memory.js): levels not in the list
+- `making_set` (memory/memory.js): making not in the list
+- `summaries_due_get` (memory/memory.js): summaries, due not in the list
+- `legacy_blocks_build` (old-app-import/import.js): legacy not in the list
+- `earlier_get` (openai/api.js): earlier not in the list
+- `line_read` (openai/api.js): line not in the list
+- `blank_set` (runtime-chats/chats.js): blank not in the list
+- `file_name` (runtime-chats/chats.js): verb 'name' isn't in the closed list
+- `moves_build` (runtime-chats/chats.js): moves not in the list
+- `site_chat_open_call` (runtime-chats/chats.js): verb 'call' isn't in the closed list
+- `turn_known` (runtime-chats/chats.js): verb 'known' isn't in the closed list
+- `chat_head_format` (runtime-chats/text.js): head not in the list
+- `depth_add` (runtime-profiles/profiles.js): depth not in the list
+- `depth_get` (runtime-profiles/profiles.js): depth not in the list
+- `log_clear` (runtime-records/records.js): verb 'clear' isn't in the closed list
+- `log_seen_set` (runtime-records/records.js): seen not in the list
+- `map_changes_get` (runtime-records/records.js): map, changes not in the list
+- `outbox_build` (runtime-records/records.js): outbox not in the list
+- `record_changes_get` (runtime-records/records.js): changes not in the list
+- `revision_expected_get` (runtime-records/records.js): expected not in the list
+- `stacks_set` (runtime-records/records.js): stacks not in the list
+- `quick_edit_open` (runtime-screen/chat.js): edit not in the list
+- `draws_set` (runtime-screen/screen.js): draws not in the list
+- `told_get` (runtime-screen/screen.js): told not in the list
+- `told_set` (runtime-screen/screen.js): told not in the list
+- `count_get` (runtime-send/send.js): count not in the list
+- `failure_draft_set` (runtime-send/send.js): draft not in the list
+- `page_show` (runtime-send/send.js): verb 'show' isn't in the closed list
+- `page_take` (runtime-send/send.js): verb 'take' isn't in the closed list
+- `saved_run` (runtime-send/send.js): saved not in the list
+- `send_plan` (runtime-send/send.js): verb 'plan' isn't in the closed list
+- `versions_show` (runtime-send/send.js): verb 'show' isn't in the closed list
+- `box_find` (runtime-site/routine.js): box not in the list
+- `box_text_get` (runtime-site/routine.js): box not in the list
+- `marks_get` (runtime-site/routine.js): marks not in the list
+- `outline_build` (runtime-site/routine.js): outline not in the list
+- `outline_line_format` (runtime-site/routine.js): outline, line not in the list
+- `panels_find` (runtime-site/routine.js): panels not in the list
+- `press_send` (runtime-site/routine.js): press not in the list
+- `shape_log_add` (runtime-site/routine.js): shape not in the list
+- `users_count_get` (runtime-site/routine.js): users, count not in the list
+- `watch_apply` (runtime-site/routine.js): watch not in the list
+- `watch_done_get` (runtime-site/routine.js): watch, done not in the list
+- `watch_reply_build` (runtime-site/routine.js): watch not in the list
+- `watch_start` (runtime-site/routine.js): watch not in the list
+- `watch_stop` (runtime-site/routine.js): watch not in the list
+- `profile_first_create` (runtime-storage/storage.js): first not in the list
