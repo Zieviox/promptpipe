@@ -7,10 +7,10 @@ import android.view.inputmethod.ExtractedText
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
-import org.mozilla.geckoview.GeckoSession
-import org.mozilla.geckoview.GeckoView
 import kotlin.math.max
 import kotlin.math.min
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoView
 
 // The keyboard is told a selection in order, start before end. GeckoView tells it as anchor and
 // focus, so a selection made bottom to top arrives with its start after its end; keyboards that
@@ -33,10 +33,13 @@ private class KeyboardView(context: Context) : GeckoView(context) {
         val inner = super.onCreateInputConnection(attrs) ?: return null
         if (!Keyboard.ordered) return inner
         if (attrs.initialSelStart > attrs.initialSelEnd)
-            attrs.initialSelStart = attrs.initialSelEnd.also { attrs.initialSelEnd = attrs.initialSelStart }
+            attrs.initialSelStart =
+                attrs.initialSelEnd.also { attrs.initialSelEnd = attrs.initialSelStart }
         return object : InputConnectionWrapper(inner, true) {
-            override fun getExtractedText(request: ExtractedTextRequest?, flags: Int): ExtractedText? =
-                super.getExtractedText(request, flags)?.also(::text_ordered)
+            override fun getExtractedText(
+                request: ExtractedTextRequest?,
+                flags: Int,
+            ): ExtractedText? = super.getExtractedText(request, flags)?.also(::text_ordered)
         }
     }
 }
@@ -48,19 +51,40 @@ private fun text_ordered(text: ExtractedText) {
 
 // Every call is passed on by hand: the interface's methods are Java defaults, which Kotlin's
 // "by inner" may leave as the empty defaults instead of passing on.
-private class OrderedDelegate(val inner: GeckoSession.TextInputDelegate) : GeckoSession.TextInputDelegate {
-    override fun restartInput(session: GeckoSession, reason: Int) = inner.restartInput(session, reason)
+private class OrderedDelegate(val inner: GeckoSession.TextInputDelegate) :
+    GeckoSession.TextInputDelegate {
+    override fun restartInput(session: GeckoSession, reason: Int) =
+        inner.restartInput(session, reason)
+
     override fun showSoftInput(session: GeckoSession) = inner.showSoftInput(session)
+
     override fun hideSoftInput(session: GeckoSession) = inner.hideSoftInput(session)
+
     override fun updateCursorAnchorInfo(session: GeckoSession, info: CursorAnchorInfo) =
         inner.updateCursorAnchorInfo(session, info)
 
-    override fun updateSelection(session: GeckoSession, selStart: Int, selEnd: Int, compositionStart: Int, compositionEnd: Int) =
-        if (Keyboard.ordered) inner.updateSelection(session, min(selStart, selEnd), max(selStart, selEnd), compositionStart, compositionEnd)
+    override fun updateSelection(
+        session: GeckoSession,
+        selStart: Int,
+        selEnd: Int,
+        compositionStart: Int,
+        compositionEnd: Int,
+    ) =
+        if (Keyboard.ordered)
+            inner.updateSelection(
+                session,
+                min(selStart, selEnd),
+                max(selStart, selEnd),
+                compositionStart,
+                compositionEnd,
+            )
         else inner.updateSelection(session, selStart, selEnd, compositionStart, compositionEnd)
 
-    override fun updateExtractedText(session: GeckoSession, request: ExtractedTextRequest, text: ExtractedText) =
-        inner.updateExtractedText(session, request, text.also(::text_ordered))
+    override fun updateExtractedText(
+        session: GeckoSession,
+        request: ExtractedTextRequest,
+        text: ExtractedText,
+    ) = inner.updateExtractedText(session, request, text.also(::text_ordered))
 }
 
 private fun selection_ordered(session: GeckoSession) {

@@ -3,10 +3,10 @@ package dev.zieviox.promptpipe
 import android.app.Application
 import android.os.Handler
 import android.os.Looper
-import org.mozilla.geckoview.GeckoRuntime
-import org.mozilla.geckoview.GeckoRuntimeSettings
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
+import org.mozilla.geckoview.GeckoRuntime
+import org.mozilla.geckoview.GeckoRuntimeSettings
 
 // One per app process. The browser engine starts processes of its own that also make an
 // Application, so the platform is set up only in the main one.
@@ -24,7 +24,8 @@ class App : Application() {
         if (getProcessName() != packageName) return
         crash_record_set()
         app = this
-        runtime = GeckoRuntime.create(this, GeckoRuntimeSettings.Builder().consoleOutput(true).build())
+        runtime =
+            GeckoRuntime.create(this, GeckoRuntimeSettings.Builder().consoleOutput(true).build())
         core = Core(this)
         port = Port(this)
         pages = Pages(this)
@@ -40,16 +41,39 @@ class App : Application() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             val report = buildString {
-                val version = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Throwable) { "?" }
-                append("promptpipe $version crashed at ${java.util.Date()} on thread ${thread.name}\n")
-                append("Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), ${android.os.Build.MODEL}\n\n")
+                val version =
+                    try {
+                        packageManager.getPackageInfo(packageName, 0).versionName
+                    } catch (e: Throwable) {
+                        "?"
+                    }
+                append(
+                    "promptpipe $version crashed at ${java.util.Date()} on thread ${thread.name}\n"
+                )
+                val api = android.os.Build.VERSION.SDK_INT
+                append("Android ${android.os.Build.VERSION.RELEASE} (API $api), ")
+                append("${android.os.Build.MODEL}\n\n")
                 append(android.util.Log.getStackTraceString(error))
             }
-            val places = listOf(
-                java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "promptpipe-crash.txt"),
-                java.io.File(getExternalFilesDir(null), "promptpipe-crash.txt"),
+            val places =
+                listOf(
+                    java.io.File(
+                        android.os.Environment.getExternalStoragePublicDirectory(
+                            android.os.Environment.DIRECTORY_DOWNLOADS
+                        ),
+                        "promptpipe-crash.txt",
+                    ),
+                    java.io.File(getExternalFilesDir(null), "promptpipe-crash.txt"),
+                )
+            for (file in places) if (
+                try {
+                    file.writeText(report)
+                    true
+                } catch (e: Throwable) {
+                    false
+                }
             )
-            for (file in places) if (try { file.writeText(report); true } catch (e: Throwable) { false }) break
+                break
             previous?.uncaughtException(thread, error)
         }
     }

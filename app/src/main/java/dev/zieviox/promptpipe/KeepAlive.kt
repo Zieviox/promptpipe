@@ -21,17 +21,36 @@ class KeepAlive : Service() {
             return START_NOT_STICKY
         }
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Running in the background", NotificationManager.IMPORTANCE_LOW))
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val stop = PendingIntent.getService(this, 1, Intent(this, KeepAlive::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
-        val note = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.sym_action_chat)
-            .setContentTitle("promptpipe is running")
-            .setContentText("AI pages and the local API on 127.0.0.1:${App.PORT}")
-            .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null, "Stop", stop).build())
-            .setOngoing(true)
-            .build()
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL,
+                "Running in the background",
+                NotificationManager.IMPORTANCE_LOW,
+            )
+        )
+        val open =
+            PendingIntent.getActivity(
+                this,
+                0,
+                Intent(this, MainActivity::class.java),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val stop =
+            PendingIntent.getService(
+                this,
+                1,
+                Intent(this, KeepAlive::class.java).setAction(STOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val note =
+            Notification.Builder(this, CHANNEL)
+                .setSmallIcon(android.R.drawable.sym_action_chat)
+                .setContentTitle("promptpipe is running")
+                .setContentText("AI pages and the local API on 127.0.0.1:${App.PORT}")
+                .setContentIntent(open)
+                .addAction(Notification.Action.Builder(null, "Stop", stop).build())
+                .setOngoing(true)
+                .build()
         startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         return START_STICKY
     }
