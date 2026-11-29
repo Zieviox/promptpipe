@@ -19,8 +19,8 @@ class Core(private val app: App) {
     @Volatile var problem = ""
     val base = "http://127.0.0.1:${App.PORT}"
 
-    // The app folder: Documents/PromptPipe on shared storage once all-files access is allowed,
-    // else the app's own external folder (the old app's /sdcard/PromptPipe is only imported, X5).
+    // The app folder: Documents/PromptPipe on shared storage once all-files access is allowed, else
+    // the app's own external folder (the old app's /sdcard/PromptPipe is only imported, X5).
     val app_dir: File
         get() =
             if (Environment.isExternalStorageManager()) {

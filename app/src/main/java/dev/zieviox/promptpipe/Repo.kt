@@ -10,9 +10,9 @@ import org.eclipse.jgit.treewalk.CanonicalTreeParser
 import org.json.JSONArray
 import org.json.JSONObject
 
-// The chats folder as a git repository (JGit, used as it is): every save is a commit (D2); push
-// and pull to your remote with the git token from Credentials (UC36). The application names the
-// folder, the author and the remote in each call.
+// The chats folder as a git repository (JGit, used as it is): every save is a commit (D2); push and
+// pull to your remote with the git token from Credentials (UC36). The application names the folder,
+// the author and the remote in each call.
 class Repo(private val app: App) {
     init {
         // JGit's statistics need java.lang.management, which Android lacks.
@@ -33,8 +33,8 @@ class Repo(private val app: App) {
         }
     }
 
-    // The history repository lives in the chats folder's `.promptpipe/repo`, its working tree
-    // the chats folder itself.
+    // The history repository lives in the chats folder's `.promptpipe/repo`, its working tree the
+    // chats folder itself.
     @Synchronized
     private fun repo_open(folder: String): Git {
         val tree = File(folder)
@@ -59,8 +59,7 @@ class Repo(private val app: App) {
             throw e
         } catch (e: Exception) {
             // JGit wraps the reason ("Exception caught during execution of add command"): every
-            // cause
-            // goes into the message, for the log.
+            // cause goes into the message, for the log.
             throw Refusal("internal", causes_get(e))
         }
 
@@ -71,42 +70,60 @@ class Repo(private val app: App) {
             .distinct()
             .joinToString(" ← ")
 
+    // A save cut short (the app killed mid-commit) leaves the index locked, and every save after it
+    // fails. Saves here never overlap (this is synchronized), so an old lock is left over.
+    private fun lock_delete(git: Git) {
+        val lock = File(git.repository.directory, "index.lock")
+        if (lock.exists() && System.currentTimeMillis() - lock.lastModified() > 10_000)
+            lock.delete()
+    }
+
+    // Only the files this save touched (a deleted one recorded as deleted): never a walk over the
+    // whole folder, which was slow and failed on paths longer than Android allows (the old app's
+    // nested history folders: "Exception caught during execution of add command"). Answers how
+    // many were staged.
+    private fun paths_add(git: Git, tree: File, paths: JSONArray): Int {
+        var staged = 0
+        for (i in 0 until paths.length()) {
+            val path = paths.getString(i)
+            if (path.isBlank() || path.startsWith(".promptpipe/repo")) continue
+            if (File(tree, path).exists()) git.add().addFilepattern(path).call()
+            else git.rm().setCached(true).addFilepattern(path).call()
+            staged += 1
+        }
+        return staged
+    }
+
+    // Nothing new against the last commit (staged, compared without walking the folder).
+    private fun tree_compare(git: Git): Boolean {
+        val head = git.repository.resolve("HEAD^{tree}") ?: return false
+        return git.repository.newObjectReader().use { reader ->
+            val last = CanonicalTreeParser().apply { reset(reader, head) }
+            git.diff().setCached(true).setOldTree(last).call().isEmpty()
+        }
+    }
+
+    // Auto push after a commit, in the background; a failure is told to the app.
+    private fun push_start(d: JSONObject) {
+        app.workers.execute {
+            try {
+                remote_run(d, push = true)
+            } catch (e: Exception) {
+                val error =
+                    JSONObject()
+                        .put("code", "unavailable")
+                        .put("message", "Auto push failed: ${e.message}")
+                app.port.event_send("page_changed", JSONObject().put("error", error))
+            }
+        }
+    }
+
     private fun commit_run(d: JSONObject): Any? =
         repo_open(d.getString("folder")).use { git ->
-            val tree = File(d.getString("folder"))
-            // A save cut short (the app killed mid-commit) leaves the index locked, and every save
-            // after
-            // it fails. Saves here never overlap (this is synchronized), so an old lock is left
-            // over.
-            val lock = File(git.repository.directory, "index.lock")
-            if (lock.exists() && System.currentTimeMillis() - lock.lastModified() > 10_000)
-                lock.delete()
+            lock_delete(git)
             val paths = d.optJSONArray("paths") ?: JSONArray()
-            // Only the files this save touched (a deleted one recorded as deleted): never a walk
-            // over the
-            // whole folder, which was slow and failed on paths longer than Android allows (the old
-            // app's
-            // nested history folders: "Exception caught during execution of add command").
-            var staged = 0
-            for (i in 0 until paths.length()) {
-                val path = paths.getString(i)
-                if (path.isBlank() || path.startsWith(".promptpipe/repo")) continue
-                if (File(tree, path).exists()) git.add().addFilepattern(path).call()
-                else git.rm().setCached(true).addFilepattern(path).call()
-                staged += 1
-            }
-            if (staged == 0) return@use JSONObject.NULL
-            // Nothing new against the last commit (staged, compared without walking the folder): no
-            // commit.
-            val head = git.repository.resolve("HEAD^{tree}")
-            if (head != null) {
-                val unchanged =
-                    git.repository.newObjectReader().use { reader ->
-                        val last = CanonicalTreeParser().apply { reset(reader, head) }
-                        git.diff().setCached(true).setOldTree(last).call().isEmpty()
-                    }
-                if (unchanged) return@use JSONObject.NULL
-            }
+            if (paths_add(git, File(d.getString("folder")), paths) == 0) return@use JSONObject.NULL
+            if (tree_compare(git)) return@use JSONObject.NULL
             val who =
                 PersonIdent(
                     d.optString("name").ifBlank { "promptpipe" },
@@ -120,24 +137,7 @@ class Repo(private val app: App) {
                     .call()
                     .name
                     .take(7)
-            if (d.optBoolean("auto_push") && d.optString("remote").isNotBlank()) {
-                app.workers.execute {
-                    try {
-                        remote_run(d, push = true)
-                    } catch (e: Exception) {
-                        app.port.event_send(
-                            "page_changed",
-                            JSONObject()
-                                .put(
-                                    "error",
-                                    JSONObject()
-                                        .put("code", "unavailable")
-                                        .put("message", "Auto push failed: ${e.message}"),
-                                ),
-                        )
-                    }
-                }
-            }
+            if (d.optBoolean("auto_push") && d.optString("remote").isNotBlank()) push_start(d)
             id
         }
 

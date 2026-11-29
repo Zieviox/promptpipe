@@ -12,8 +12,8 @@ import org.mozilla.geckoview.WebExtension
 // A call the platform refuses or can't do, with a gRPC status code (errors are data).
 class Refusal(val code: String, message: String) : Exception(message)
 
-// The one port to the screen and the site pages: the built-in extension's native port carries
-// the envelope { type: call | reply | event, name, data, id, error }. The platform answers its own
+// The one port to the screen and the site pages: the built-in extension's native port carries the
+// envelope { type: call | reply | event, name, data, id, error }. The platform answers its own
 // calls from `handlers`, passes `site_*` calls on to the page named in their data, and sends
 // events.
 class Port(private val app: App) {

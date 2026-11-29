@@ -171,8 +171,8 @@ class MainActivity : Activity() {
     }
 
     // Show a page in the region the screen names (fractions of the screen); every other page moves
-    // off screen at its real size so it keeps running and its replies can be read (R3, #236).
-    // Focus moves only when the site view opens or closes, or another page is picked (#240).
+    // off screen at its real size so it keeps running and its replies can be read (R3, #236). Focus
+    // moves only when the site view opens or closes, or another page is picked (#240).
     fun view_set(page: Page?, region: JSONObject?) {
         val moved = page?.id != shown?.id
         shown = page
@@ -181,10 +181,10 @@ class MainActivity : Activity() {
         if (moved) (page?.let { page_views[it.id] } ?: screen_view).requestFocus()
     }
 
-    // GeckoView turns a session inactive when its view isn't showing, and Gecko then throttles
-    // the page's timers: a hidden page's reply would only come in at the end (no live thinking or
-    // writing). So every page, and the screen, is made active again whenever the views change
-    // and when the app comes back (the old app did the same since 0.5.8).
+    // GeckoView turns a session inactive when its view isn't showing, and Gecko then throttles the
+    // page's timers: a hidden page's reply would only come in at the end (no live thinking or
+    // writing). So every page, and the screen, is made active again whenever the views change and
+    // when the app comes back (the old app did the same since 0.5.8).
     fun sessions_wake() {
         for (page in app.pages.pages.values) if (page.started && page.session.isOpen)
             page.session.setActive(true)

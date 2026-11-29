@@ -20,8 +20,8 @@ import org.json.JSONObject
 // Credentials (UC40): values encrypted with a key in the Android Keystore, kept in a file that
 // backups leave out, never in exports, settings, the history or logs (S7). A write-only one never
 // leaves the platform: `http_fetch` adds it to requests for its hosts only. `http_fetch` is the
-// platform's HTTPS client (S5): streamed, a cut connection tried once, errors in plain words
-// with the host (UC1.5). A download is saved with the core's `file_write`, its one write check.
+// platform's HTTPS client (S5): streamed, a cut connection tried once, errors in plain words with
+// the host (UC1.5). A download is saved with the core's `file_write`, its one write check.
 class Credentials(private val app: App) {
     private val file
         get() = File(app.noBackupFilesDir, "credentials.json")
@@ -143,7 +143,23 @@ class Credentials(private val app: App) {
         throw Refusal("unavailable", "couldn't reach $host")
     }
 
-    private fun request_run(d: JSONObject, url: String, host: String): JSONObject {
+    // The named credential's header on the request, only for one of its hosts (S6).
+    private fun credential_set(c: HttpURLConnection, name: String, host: String) {
+        val entry =
+            store_load().optJSONObject(name)
+                ?: throw Refusal("failed_precondition", "no credential \"$name\"")
+        val hosts = entry.optJSONArray("hosts") ?: JSONArray()
+        val allowed = (0 until hosts.length()).any { hosts.getString(it) == host }
+        if (!allowed) throw Refusal("permission_denied", "the credential \"$name\" isn't for $host")
+        val prefix = entry.optString("prefix", "Bearer")
+        c.setRequestProperty(
+            entry.optString("header", "Authorization"),
+            "$prefix ${decrypt(entry.getString("secret"))}".trim(),
+        )
+    }
+
+    // The connection with its method, time limits, headers, credential and body.
+    private fun connection_open(d: JSONObject, url: String, host: String): HttpURLConnection {
         val c = URL(url).openConnection() as HttpURLConnection
         c.requestMethod = d.optString("method", "GET")
         c.connectTimeout = 20_000
@@ -153,42 +169,33 @@ class Credentials(private val app: App) {
         d.optJSONObject("headers")?.let { h ->
             h.keys().forEach { c.setRequestProperty(it, h.getString(it)) }
         }
-        d.optString("credential")
-            .takeIf { it.isNotBlank() }
-            ?.let { name ->
-                val entry =
-                    store_load().optJSONObject(name)
-                        ?: throw Refusal("failed_precondition", "no credential \"$name\"")
-                val hosts = entry.optJSONArray("hosts") ?: JSONArray()
-                val allowed = (0 until hosts.length()).any { hosts.getString(it) == host }
-                if (!allowed)
-                    throw Refusal("permission_denied", "the credential \"$name\" isn't for $host")
-                val prefix = entry.optString("prefix", "Bearer")
-                c.setRequestProperty(
-                    entry.optString("header", "Authorization"),
-                    "$prefix ${decrypt(entry.getString("secret"))}".trim(),
-                )
-            }
+        d.optString("credential").takeIf { it.isNotBlank() }?.let { credential_set(c, it, host) }
         d.optString("body")
             .takeIf { it.isNotEmpty() }
             ?.let { body ->
                 c.doOutput = true
                 c.outputStream.use { it.write(body.toByteArray()) }
             }
+        return c
+    }
+
+    // A streamed answer: each line to the app as `http_received` as it comes, and the whole body.
+    private fun stream_read(d: JSONObject, input: java.io.InputStream?): String {
+        val text = StringBuilder()
+        input?.bufferedReader()?.forEachLine { line ->
+            text.append(line).append('\n')
+            val part = JSONObject().put("request", d.optString("id")).put("part", line)
+            app.port.event_send("http_received", part)
+        }
+        return text.toString()
+    }
+
+    private fun request_run(d: JSONObject, url: String, host: String): JSONObject {
+        val c = connection_open(d, url, host)
         val status = c.responseCode
         val input = if (status >= 400) c.errorStream else c.inputStream
         val out = JSONObject().put("status", status).put("url", c.url.toString())
-        if (d.optBoolean("stream")) {
-            val text = StringBuilder()
-            input?.bufferedReader()?.forEachLine { line ->
-                text.append(line).append('\n')
-                app.port.event_send(
-                    "http_received",
-                    JSONObject().put("request", d.optString("id")).put("part", line),
-                )
-            }
-            return out.put("body", text.toString())
-        }
+        if (d.optBoolean("stream")) return out.put("body", stream_read(d, input))
         val bytes = input?.use { it.readBytes() } ?: ByteArray(0)
         val body =
             if (d.optString("encoding") == "base64") Base64.encodeToString(bytes, Base64.NO_WRAP)

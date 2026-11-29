@@ -49,8 +49,8 @@ private fun text_ordered(text: ExtractedText) {
         text.selectionStart = text.selectionEnd.also { text.selectionEnd = text.selectionStart }
 }
 
-// Every call is passed on by hand: the interface's methods are Java defaults, which Kotlin's
-// "by inner" may leave as the empty defaults instead of passing on.
+// Every call is passed on by hand: the interface's methods are Java defaults, which Kotlin's "by
+// inner" may leave as the empty defaults instead of passing on.
 private class OrderedDelegate(val inner: GeckoSession.TextInputDelegate) :
     GeckoSession.TextInputDelegate {
     override fun restartInput(session: GeckoSession, reason: Int) =
