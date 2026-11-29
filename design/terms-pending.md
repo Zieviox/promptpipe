@@ -346,6 +346,14 @@ to the closed verbs already. Each is Gtex's call like the rest of this list.
 - `watch_start` (runtime-site/routine.js): watch not in the list
 - `watch_stop` (runtime-site/routine.js): watch not in the list
 - `profile_first_create` (runtime-storage/storage.js): first not in the list
+- `call_resolve` (core/router.odin): call not in the list (was call_answer)
+- `models_format` (core/api.odin): models not in the list
+- `completion_format` (core/api.odin): completion not in the list
+- `socket_read` (core/server.odin): socket not in the list
+- `head_parse` (core/server.odin): head (the HTTP head) not in the list
+- `lock_delete` (Repo.kt): lock (git's index.lock) not in the list
+- `paths_add` (Repo.kt): paths not in the list
+- `tree_compare` (Repo.kt): tree (git's work tree) not in the list
 
 ## runtime-screen (Iske)
 

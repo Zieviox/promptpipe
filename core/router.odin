@@ -88,9 +88,8 @@ route :: proc(req: ^Request) -> Response {
 	return text_response(404, "not found")
 }
 
-// One call: its envelope parsed, checked against the core's calls, run, and answered.
-// The core's calls by name.
-call_answer :: proc(name: string, data: Object) -> (string, Error) {
+// The core's calls by name: the named call run on its data.
+call_resolve :: proc(name: string, data: Object) -> (string, Error) {
 	switch name {
 	case "file_read":        return file_read(data)
 	case "file_write":       return file_write(data)
@@ -108,6 +107,7 @@ call_answer :: proc(name: string, data: Object) -> (string, Error) {
 	return "", {"unimplemented", fmt.tprintf("no call %s here", name)}
 }
 
+// One call: its envelope parsed, checked against the core's calls, run, and answered.
 call_run :: proc(body: []byte) -> Response {
 	envelope, ok := object_parse(body)
 	if !ok {
@@ -117,7 +117,7 @@ call_run :: proc(body: []byte) -> Response {
 		)
 	}
 	id := text_get(envelope, "id")
-	result, err := call_answer(text_get(envelope, "name"), object_get(envelope, "data"))
+	result, err := call_resolve(text_get(envelope, "name"), object_get(envelope, "data"))
 	if err.code != "" do return json_response(200, error_format(id, err))
 	return json_response(
 		200,
