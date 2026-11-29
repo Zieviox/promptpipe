@@ -139,37 +139,44 @@ Each becomes one readable chain in the function list (stage 8). ⚡ marks an eve
 
 ## The line budget
 
-Counted as lines of code (blank lines and comments not counted, 100 characters wide, `vendor/`
-not counted, prose in content files not counted, decided F). Three lines per layer: the
-**application** (deciding: pure functions and the sequences), the **ports** (the call table's
-registration and checks, the envelope, the schemas and the command table), the **adapters**
-(translating to a technology: Odin's libraries, Android, the DOM, the site's page). Budgeted for
-the low end of stage 5's estimate (decided G).
+Counted as lines of code (blank lines and comments not counted, 100 characters wide, `vendor/` not
+counted, prose in content files not counted, decided F). Three lines per layer: the **application**
+(deciding: pure functions and the sequences), the **ports** (the call table's registration and
+checks, the envelope, the schemas and the command table), the **adapters** (translating to a
+technology: Odin's libraries, Android, the DOM, the site's page). Refined 2026-11-29 from what is
+measured now (Assay's refine plan): each layer's budget is its count today, rounded up to 10, and
+the screen's is its count less Iske's estimated saving. NOT TESTED, up for refinement.
 
-| Layer | Application | Ports | Adapters | Total |
-|---|---|---|---|---|
-| core | 0 | 110 (router, envelope, key and host check, boundary check) | 470 (files and revisions 160, HTTP server and event stream 130, plugin verification and writing 110, local API 70) | **580** |
-| platform | 0 | 60 (the port, registration) | 460 (start and check the core 60, activity 60, pages, views, pop-ups, recovery 140, repository 50, credentials and fetch 90, services 45, keep-alive 15) | **520** |
-| loader | 130 (state and apply 30, plugin loader and safe mode 60, hooks and events 40) | 50 (bus client, call table) | 0 | **180** |
-| page side | 0 | 40 (the page script: the port, running handed code) | 160 (the default routine's stages 130, the report 30) | **200** |
-| runtime | 700 (send 170, chats and the text form 160, profiles 110, plugins 100, settings and the generic store 90, change 25, jobs 25, credentials and connections 20) | 0 (uses the loader's) | 0 | **700** |
-| screen | 120 (Find's ranking and query, the new-reply and scroll rules, guide progress) | 300 (schemas 190, command table 80, guide stages 30) | 940 (viewer 230, chat view 210, composer 65, header, provider menu and site view bar 80, Find 50, dialogs and toasts 25, command engine 120, CSS 160) | **1,360** |
-| **App** | **950** | **560** | **2,030** | **3,540** |
-| Optional | | | Memory 220, Sub-chats 80, Base64 40, Page report 10, OpenAI provider 60, DeepSeek 30, Qwen 90, themes 20 | **550** |
-| Removable | | | the old-content import (strategy 13) | **130** |
-| **Everything** | | | | **4,220** |
+| Layer | Budget | Measured 2026-11-29 (lines, by part) |
+|---|---|---|
+| core | **1,320** | 1,313: files and revisions 392, plugin verification and writing 259, local API 250, HTTP server and event stream 159, router 116, start 79, JSON 52, Android glue 6 |
+| platform | **1,520** | 1,517: pages 291, activity 266, credentials and fetch 180, repository 170, services 150, start and check the core 123, the port 122, app 88, keyboard 71, keep-alive 56 |
+| loader | **290** | 292: state and apply, plugin loader and safe mode, hooks and events, bus client, call table |
+| page side | **730** | 730: the default routine and the page report 654, the page script 76 |
+| runtime | **2,550** | 2,546: send 684, chats and the text form 649, records (store, change, undo, log, export) 595, storage 221, plugins 209, profiles 188 |
+| screen | **3,620** | 4,826 now; Iske takes about a quarter off PP's screen code (iske-code-size-estimate.md, update 2: 5,010 to 3,680-3,830) |
+| **App** | **10,030** | |
+| Optional | **750** | 749: memory 230, Qwen 145, Base64 142, sub-chats 118, OpenAI provider 78, DeepSeek 24, themes 12 |
+| Removable | **520** | 522: the old-content import (strategy 13) |
+| **Everything** | **11,300** | |
+
+Counted with `sloc.py` (in the remake skill) over these folders: core = `core/`; platform =
+`app/src/main/java`; loader = `app/src/main/assets/ui`; page side = `app/src/main/assets/ppext` and
+`runtime-site`; runtime = the other `runtime-*` plugins except the screen; screen =
+`runtime-screen`; optional = base64, memory, openai, deepseek, qwen-chat, sub-chats, ember, paper.
 
 Honest reading:
 
-- The app's budget is **3,540**: the low end of the estimate (3,620), less about 80 screen lines that
-  Preact does instead of our own element builder (2026-11-21); the expected range is 3,540–4,200.
-  The risks: the screen (matching the screenshots' look exactly with a generic viewer), the
-  platform (GeckoView's boilerplate), and the core's HTTP server (Odin has none to reuse).
-- **3,000 isn't reached by structure alone.** The search for the rest found only small moves (the
-  site view bar and the provider menu as viewer lists, about 40; a reply's actions as commands,
-  about 30); the remaining ~550 would need cutting features or packing lines, which is ruled out
-  (decided G). The honest target is 3,540.
-- A layer over its budget comes back here as a design problem, never as packed lines.
+- The first budget (2026-11-21) was 3,540 for the app and 4,220 for everything. The build came to
+  about 11,600 (2.7 times, Assay's check of 2026-11-28). That gap was a design estimate that didn't
+  hold, not packed lines; this table replaces it rather than adding a second budget.
+- The platform grew from 1,091 to 1,517 between the check and now only because ktfmt replaced
+  packed Kotlin lines with honest formatting (no behaviour change). The refine pass's splits (every
+  function 30 lines or fewer) added a little to core, runtime and the page side.
+- The screen's figure depends on Iske; it is an estimate until the Iske screen replaces the
+  hand-written sheets.
+- From here, a layer over its budget comes back here as a design problem, never as packed lines.
+  Refining (removing, merging, reusing) is how a number goes down; adding goes through a decision.
 - `scripts/sloc.py` (in the remake skill) reports each layer against this table at every build
   stage.
 
@@ -184,7 +191,8 @@ script and the screen stay as they are.
 - **H.** The channels: the screen talks to the platform over the extension's port and to the core
   over HTTP; the core never relays.
 - **I.** The budget: 3,620 for the app (3,540 since Preact, 2026-11-21), every feature kept, is the budget for the function list
-  (stage 8); 3,000 isn't reachable without cuts (decided G).
+  (stage 8); 3,000 isn't reachable without cuts (decided G). Refined 2026-11-29 to 10,030 for the
+  app from what was built (the line budget above).
 
 ## Sources
 

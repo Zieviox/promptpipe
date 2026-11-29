@@ -3,7 +3,8 @@
 Every function of the remade app, per layer and module: its job, what goes in and comes out,
 whether it is **pure** (data in, data out) or an **effect** (it calls out through the port, or
 touches a library inside an adapter), the call it answers or uses, and its estimate in lines of
-code. Each module's lines add up to its budget in `6-architecture.md` (3,540 for the app); the
+code. Each module's lines add up to its budget in `6-architecture.md` (3,540 for the app when
+this list was written; refined 2026-11-29 to 10,030); the
 check at the end adds them up again. Names follow `3-terms.md` (`noun_verb`, the closed verb list).
 
 Columns: **Function** · **Job** · **In → out** · **Kind** (P pure, E effect) · **Call** (the call it
