@@ -83,6 +83,24 @@ message_build :: proc(messages: json.Array, chat: string) -> string {
 	return strings.to_string(b)
 }
 
+// A chat completion request's job data (the message built from its messages), or the error to
+// answer with.
+chat_job_build :: proc(req: ^Request) -> (string, Response, bool) {
+	body, ok := object_parse(req.body)
+	if !ok do return "", api_error(400, "body is not JSON", "invalid_request"), false
+	chat := text_get(body, "chat")
+	message := message_build(list_get(body, "messages"), chat == "new" ? "" : chat)
+	if message == "" do return "", api_error(400, "messages is empty", "invalid_request"), false
+	data := fmt.tprintf(
+		`{{"message":%s,"profile":%s,"chat":%s,"stream":%v}}`,
+		quote(message),
+		quote(text_get(body, "model")),
+		quote(chat == "new" ? "" : chat),
+		flag_get(body, "stream"),
+	)
+	return data, {}, true
+}
+
 api_request_run :: proc(req: ^Request) -> Response {
 	if req.method == "OPTIONS" {
 		res := Response{status = 204}
@@ -90,26 +108,12 @@ api_request_run :: proc(req: ^Request) -> Response {
 		return res
 	}
 	if ok, why := api_token_verify(req); !ok do return api_error(401, why, "invalid_api_key")
-	request := ""
-	job_data := ""
-	switch {
-	case req.path == "/v1/models":
-		request, job_data = "models", `{}`
-	case req.path == "/v1/chat/completions" && req.method == "POST":
-		body, ok := object_parse(req.body)
-		if !ok do return api_error(400, "body is not JSON", "invalid_request")
-		chat := text_get(body, "chat")
-		message := message_build(list_get(body, "messages"), chat == "new" ? "" : chat)
-		if message == "" do return api_error(400, "messages is empty", "invalid_request")
-		request = "chat"
-		job_data = fmt.tprintf(
-			`{{"message":%s,"profile":%s,"chat":%s,"stream":%v}}`,
-			quote(message),
-			quote(text_get(body, "model")),
-			quote(chat == "new" ? "" : chat),
-			flag_get(body, "stream"),
-		)
-	case:
+	request, job_data := "models", `{}`
+	if req.path == "/v1/chat/completions" && req.method == "POST" {
+		data, refused, ok := chat_job_build(req)
+		if !ok do return refused
+		request, job_data = "chat", data
+	} else if req.path != "/v1/models" {
 		return api_error(404, "Only /v1/models and /v1/chat/completions exist here.", "not_found")
 	}
 	job := job_join(revision_get(req.body), request, job_data)
@@ -214,6 +218,32 @@ chunk_send :: proc(socket: net.TCP_Socket, job: ^Job, part: Object, reply_sent: 
 	return bytes_send(socket, transmute([]byte)chunk)
 }
 
+// The service's models as an OpenAI model list.
+models_format :: proc(final: Object) -> string {
+	b := strings.builder_make()
+	for m, i in list_get(final, "models") {
+		item := `%s{{"id":%s,"object":"model","owned_by":"promptpipe"}}`
+		fmt.sbprintf(&b, item, i > 0 ? "," : "", quote(string(m.(json.String) or_else "")))
+	}
+	return fmt.tprintf(`{{"object":"list","data":[%s]}}`, strings.to_string(b))
+}
+
+// The whole reply as an OpenAI chat completion (token counts are estimates: about 4 characters a
+// token), with PromptPipe's own report (the chat and what was sent).
+completion_format :: proc(job: ^Job, final: Object, report: string) -> string {
+	thinking := text_get(final, "thinking")
+	reasoning := thinking == "" ? "" : fmt.tprintf(`,"reasoning_content":%s`, quote(thinking))
+	reply := text_get(final, "reply")
+	sent := text_get(final, "sent")
+	ANSWER :: `{{"id":%s,"object":"chat.completion","choices":[{{"index":0,"message":` +
+		`{{"role":"assistant","content":%s%s}},"finish_reason":"stop"}}],"usage":` +
+		`{{"prompt_tokens":%d,"completion_tokens":%d,"total_tokens":%d}},"promptpipe":%s}}`
+	tokens_in, tokens_out := len(sent) / 4, len(reply) / 4
+	total := tokens_in + tokens_out
+	id := quote(job.id)
+	return fmt.tprintf(ANSWER, id, quote(reply), reasoning, tokens_in, tokens_out, total, report)
+}
+
 answer_format :: proc(job: ^Job, final: Object, stream: bool, request: string) -> string {
 	if text_get(final, "status") == "failed" {
 		message := text_get(object_get(final, "error"), "message", "the site didn't answer")
@@ -222,39 +252,17 @@ answer_format :: proc(job: ^Job, final: Object, stream: bool, request: string) -
 			quote(message),
 		)
 	}
-	if request == "models" {
-		b := strings.builder_make()
-		for m, i in list_get(final, "models") do fmt.sbprintf(
-			&b,
-			`%s{{"id":%s,"object":"model","owned_by":"promptpipe"}}`,
-			i > 0 ? "," : "",
-			quote(string(m.(json.String) or_else "")),
-		)
-		return fmt.tprintf(`{{"object":"list","data":[%s]}}`, strings.to_string(b))
-	}
+	if request == "models" do return models_format(final)
 	report := fmt.tprintf(
 		`{{"chat":%s,"sent":%s}}`,
 		quote(text_get(final, "chat")),
 		quote(text_get(final, "sent")),
 	)
-	thinking := text_get(final, "thinking")
-	reasoning := thinking == "" ? "" : fmt.tprintf(`,"reasoning_content":%s`, quote(thinking))
-	if stream {
-		LAST :: `data: {{"id":%s,"object":"chat.completion.chunk","promptpipe":%s,` +
-			`"choices":[{{"index":0,"delta":{{}},"finish_reason":"stop"}}]}}` +
-			"\n\ndata: [DONE]\n\n"
-		return fmt.tprintf(LAST, quote(job.id), report)
-	}
-	reply := text_get(final, "reply")
-	sent := text_get(final, "sent")
-	// Token counts are estimates: about 4 characters a token.
-	ANSWER :: `{{"id":%s,"object":"chat.completion","choices":[{{"index":0,"message":` +
-		`{{"role":"assistant","content":%s%s}},"finish_reason":"stop"}}],"usage":` +
-		`{{"prompt_tokens":%d,"completion_tokens":%d,"total_tokens":%d}},"promptpipe":%s}}`
-	tokens_in, tokens_out := len(sent) / 4, len(reply) / 4
-	total := tokens_in + tokens_out
-	id := quote(job.id)
-	return fmt.tprintf(ANSWER, id, quote(reply), reasoning, tokens_in, tokens_out, total, report)
+	if !stream do return completion_format(job, final, report)
+	LAST :: `data: {{"id":%s,"object":"chat.completion.chunk","promptpipe":%s,` +
+		`"choices":[{{"index":0,"delta":{{}},"finish_reason":"stop"}}]}}` +
+		"\n\ndata: [DONE]\n\n"
+	return fmt.tprintf(LAST, quote(job.id), report)
 }
 
 // A caller is done with the job (answered, or gone). When nobody else waits for it the core
