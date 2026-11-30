@@ -31,7 +31,7 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGINS = os.environ.get("PP_PLUGINS") or os.path.join(os.path.dirname(ROOT), "promptpipe-plugins")
-EXT = (".js", ".json", ".md", ".py", ".css", ".odin", ".kt", ".sh", ".html")
+EXT = (".js", ".json", ".md", ".py", ".css", ".odin", ".kt", ".sh", ".html", ".layout", ".style")
 SKIP_DIRS = {".git", "build", "node_modules", "notes", "docs", ".gradle", "vendor", "design"}  # design/ records the old words on purpose (the name pass); vendor/ is others' code
 SKIP_PATHS = {os.path.join("app", "src", "main", "assets", "plugins")}  # made by copy-plugins.py from the plugins repo
 SKIP_FILES = {"BUGS.md", "terms-check.py", "migration-check.js"}  # the migration check holds old saved data on purpose
@@ -39,18 +39,18 @@ SKIP_FILES = {"BUGS.md", "terms-check.py", "migration-check.js"}  # the migratio
 # (name, pattern, allowed-line pattern or None[, files where this word means something else]).
 # Case-sensitive unless (?i).
 WORDS = [
-    ("kind", r'"kind"|\.kind\b|\bkind:|KIND_|kindOf', None, r"\.kt$|\.odin$|test_core\.py$"),
+    ("kind", r'(?i)\bkinds?\b|KINDS?\b|KIND_|kindOf', r"Be kind", r"\.kt$|\.odin$|test_core\.py$"),
     ("siteScript", r"siteScript|site script", None),
     ("site plugin", r"(?i)\bsite plugins?\b|\bAI sites?\b|isSite\b|siteFor\b|siteIdOf\b|setChatSite\b|sitePlugin\b|manifest\.site\b|\bsite\.(switches|input|reply|stop|thinking|chatLinks|strip)\b", None),
     ("switches", r"(?i)\bswitches\b|setSwitch|switchEl|switchOn\b|chatSwitches|setChatSwitch|clearChatSwitches|switchBtn|\.sw\b|\bsw\.", r'role[=:] ?"switch"|"sw"|\.sw\b \{|class: "sw'),
     ("toggle as block", r'renderBlock|blockFor\b|blockEntries|topBlocks|manifest\.block\b|"block":|\bblock\.place|block under the message box|on a block\b|where its block goes', None),
     ("pill", r"ctx\.pill|\bpill\(|pill-main|pill-gear", None),
     ("piece", r"(?i)\bpieces?\b|partRow|pluginPieces", None),
-    ("step", r'(?i)\bsteps?\b|isStep|stepOn|setStepOn|pipeSteps|isPipeStep', r"(?i)tour|guide|skip step|step \$|steps each|quick steps|storage|step by step|which step|of 3|\bstep\(b|steps\":|walkthrough|r\.steps|x\.ok|step: \"|human check|one more step", r"tour\.js$|store\.odin$|qwen-chat/content\.js$|build-local\.sh$"),
+    ("step", r'(?i)\bsteps?\b|isStep|stepOn|setStepOn|pipeSteps|isPipeStep', r"(?i)tour|guide|\{ steps: \d|skip step|step \$|steps each|quick steps|storage|step by step|which step|of 3|\bstep\(b|steps\":|walkthrough|r\.steps|x\.ok|step: \"|human check|one more step", r"tour\.js$|store\.odin$|qwen-chat/content\.js$|build-local\.sh$"),
     ("preset", r"(?i)\bpresets?\b|presetOf|STARTERS", None),
     ("pipe", r"(?i:\bpipeline\b)|\.pipe\b|\bpipe\.|core-pipeline|pipe-preview", None),
     ("row", r"(?i)(?<!\.\.)\.rows\b|add a row|(profile|plugin|prompt|preset)('s)? rows?\b|\brows? (on or off|above it)|switch rows|\b(its|this|the plugin's|a) row\b(?! of)|where (its|the) row", r"(?i)\bsheet\b|chats list|r\.steps|grid", r"drawer\.js$|chat-sheet\.js$"),
-    ("app part", r"(?i)\bapp parts?\b|isPart\b|appParts|\bS\.parts\b|\bpart:|\"part\"|thinking\" part|\bui\.part\b", None),
+    ("app part", r"(?i)\bapp parts?\b|isPart\b|appParts|\bS\.parts\b|\bpart:|\"part\"|thinking\" part|\bui\.part\b", r"part: Object|put\(\"part\", line\)"),  # a streamed reply's part (http_received, job parts) is its own word
     ("message plugin", r"(?i)\bmessage plugins?\b", None),
     ("tool", r'(?i)\btools?\b(?! *\()|"tool"', r"(?i)tools/hash|hash\.py|build-tools|toolchain|tooltip|devtools|own tools", r"qwen-chat/content\.js$"),
     ("site view tab", r"(?i)svtab|newTab\b|closeTab\b|pickTab\b|new tab\b|close tab\b|tab closed|tab is chosen|choosing a tab", None),
