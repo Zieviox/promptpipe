@@ -1,12 +1,49 @@
 #!/bin/sh
 # Builds the app on an arm64 phone (Termux + proot) or a PC: the built-in plugins from the
 # promptpipe-plugins checkout next to this one, the Odin core linked against the NDK's sysroot,
-# then the APK. Usage: sh scripts/build.sh <versionName> <versionCode> [release]
+# then the APK. Usage: sh scripts/build.sh <versionName> <versionCode> [release] [--sign]
+# --sign (once, right before a release): signs the plugin catalogue on the plugins repo's rewrite
+# branch and pushes it, updates this repo, then builds (catalogue_sign() below).
 # A release build is signed with the key scripts/keys_make.sh made (~/.promptpipe/release.properties).
 # Needs: odin, clang and lld, JDK 17, Gradle, ANDROID_HOME (or sdk.dir in local.properties) with
 # an NDK, and debug.keystore next to settings.gradle.kts so each APK installs over the last.
 set -e
 cd "$(dirname "$0")/.."
+PLUGINS="${PP_PLUGINS:-$(dirname "$(pwd)")/promptpipe-plugins}"
+
+# The plugin catalogue signed on the plugins repo's rewrite branch and pushed. Local changes in that
+# checkout are dropped (it's reset to GitHub's rewrite first). A rejected push (someone pushed in
+# between) is fetched and signed again, once.
+catalogue_sign() {
+    echo "== signing the plugin catalogue in $PLUGINS (branch rewrite)"
+    for try in 1 2; do
+        git -C "$PLUGINS" fetch origin rewrite
+        git -C "$PLUGINS" reset --hard FETCH_HEAD
+        python3 "$PLUGINS/scripts/catalogue_sign.py"
+        git -C "$PLUGINS" add catalogue.json.sig catalogue.pub
+        if git -C "$PLUGINS" diff --cached --quiet; then
+            echo "  the signature was already up to date"; return 0
+        fi
+        git -C "$PLUGINS" commit -q -m "Catalogue signed (build.sh --sign)"
+        if git -C "$PLUGINS" push origin HEAD:rewrite; then echo "  signed and pushed"; return 0; fi
+        echo "  the push was rejected (try $try): fetching again and signing again"
+    done
+    echo "Couldn't push the signature; nothing was built."; exit 1
+}
+
+# --sign anywhere in the arguments: sign, update this repo, then run the updated build script
+# (never the old copy mid-run) with the other arguments.
+SIGN=""
+for a in "$@"; do shift; if [ "$a" = --sign ]; then SIGN=1; else set -- "$@" "$a"; fi; done
+if [ -n "$SIGN" ]; then
+    catalogue_sign
+    echo "== updating this repo (rewrite)"
+    git pull --ff-only origin rewrite || {
+        echo "This repo has commits GitHub hasn't: git fetch origin rewrite && git reset --hard FETCH_HEAD"
+        exit 1
+    }
+    exec sh scripts/build.sh "$@"
+fi
 NAME="${1:?versionName}"
 CODE="${2:?versionCode (never lower than the last one, B2)}"
 TYPE="${3:-debug}"
