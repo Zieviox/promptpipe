@@ -72,7 +72,7 @@ profile's order, each one's output feeding the next.
 
 | Hook | Called with | Returns |
 |---|---|---|
-| `block_text` *send* | `context`: `chat`, `profile`, `message`, `count`, `first`, `depth` (the "at depth N" prompts), `note(text)` | the block's text, or `{ text, depth_used }` |
+| `block_text` *send* | `context`: `chat` (the chat's record, its id is `chat.id`; `null` for a chat not made yet), `profile`, `message` (your text, a string), `count`, `first` (true for a chat's first message), `depth` (the "at depth N" prompts), `note(text)` | the block's text, or `{ text, depth_used }` |
 | `send_before` *send* | the text, `context` (+ `pick: { i, n }` when set to "only the blocks I pick") | the changed text |
 | `reply_after` *send* | the reply (Markdown), `{ chat, notes }` | the reply as shown (push to `notes` to explain) |
 | `chat_route` *send* | `null`, `{ chat, message }` | `{ url: "new" \| <site chat>, provider, profile }` or nothing |
@@ -100,13 +100,16 @@ profile's order, each one's output feeding the next.
 - **Calls** to the app and the platform: `await PP.call_send(name, data)`, e.g. `http_fetch`
   (`url`, `method`, `headers`, `body`, `credential`: the name of a credential the platform adds
   for its hosts; you never see its value; `stream: true` with an `id` sends each line as
-  `http_received`), `clipboard_write`, `picker_open`, `content_export`.
+  `http_received`), `clipboard_write` (`{ text }`), `picker_open`, `content_export`.
 - **The screen**: `PP.item_render({ label, sub, right, run })` (a sheet item),
   `PP.toast(text, error)`, `PP.dialog_open({ title, value, ok, choices, command, data })` (its
   command runs with `data` plus `value`, the text typed, and `choice`, the button),
   `PP.sheet_open`, `PP.sheet_close`, `PP.command_run(id, data)`.
-- **Settings**: the ones in plugin.json show on the plugin's page (Settings › Plugins) and on its
-  block in a profile. Installing restarts the app, so a new plugin shows at once.
+- **The chat open now**: `PP.chat_get(state)` (its record, or `null`).
+- **Your plugin's page** (Settings › Plugins › your plugin) shows its settings (plugin.json) and
+  its commands that have a `place`, so everything it adds is in one place. A block plugin's
+  settings are per profile (the chat's profile's values). Installing restarts the app, so a new
+  plugin shows at once.
 - `PP.id_create()`, `PP.time_get()`, `PP.pause(ms)`, `PP.content_read(id, file)`.
 
 ## Providers
