@@ -55,10 +55,12 @@ PP.plugin_set({ hooks: { reply_after } });
 
 - `hooks`: functions the app calls (below);
 - `commands`: `[{ id, label, place, key, run(state, data) }]`, listed in Find, help and the keys.
-  `place` puts them in a menu: `"Chat"` (the chat's sheet), `"Reply"` (a reply's ⋯ sheet; `data`
-  is `{ turn }`), `"Settings › <section>"`;
+  `place` puts them in a menu: `"Chat"` (the chat's sheet; `data` is `{ chat }`, the chat's id),
+  `"Reply"` (a reply's ⋯ sheet; `data` is `{ turn }`), `"Settings › <section>"`. A command only
+  a dialog runs (its `command`) takes `place: ""`, so it stays out of the menus;
 - `sheets`: `{ name: (state, data) => ({ title, rows }) }`, opened with `PP.sheet_open(name,
-  data)`;
+  data)`. Each of its `rows` is an item `{ label, sub, right, run }` (`PP.item_render` makes one); an item with `run` is
+  a tap. Sheets hold items only: no HTML;
 - `functions`: shared with other plugins as `PP.<name>`;
 - `events`: `{ event_name: handler }` (`http_received`, `share_received`, `page_changed`,
   `reply_changed`, `job_changed`).
@@ -99,10 +101,12 @@ profile's order, each one's output feeding the next.
   (`url`, `method`, `headers`, `body`, `credential`: the name of a credential the platform adds
   for its hosts; you never see its value; `stream: true` with an `id` sends each line as
   `http_received`), `clipboard_write`, `picker_open`, `content_export`.
-- **The screen**: `PP.html` (htm with Preact: components are plain functions, no state of their
-  own), `PP.item_render({ label, sub, right, onClick })`, `PP.markdown_render(text)`,
-  `PP.toast(text, error)`, `PP.dialog_open({ title, value, ok, choices, command, data })`,
+- **The screen**: `PP.item_render({ label, sub, right, run })` (a sheet item),
+  `PP.toast(text, error)`, `PP.dialog_open({ title, value, ok, choices, command, data })` (its
+  command runs with `data` plus `value`, the text typed, and `choice`, the button),
   `PP.sheet_open`, `PP.sheet_close`, `PP.command_run(id, data)`.
+- **Settings**: the ones in plugin.json show on the plugin's page (Settings › Plugins) and on its
+  block in a profile. Installing restarts the app, so a new plugin shows at once.
 - `PP.id_create()`, `PP.time_get()`, `PP.pause(ms)`, `PP.content_read(id, file)`.
 
 ## Providers
