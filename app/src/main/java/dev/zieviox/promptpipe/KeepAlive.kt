@@ -42,17 +42,27 @@ class KeepAlive : Service() {
                 Intent(this, KeepAlive::class.java).setAction(STOP),
                 PendingIntent.FLAG_IMMUTABLE,
             )
-        val note =
-            Notification.Builder(this, CHANNEL)
-                .setSmallIcon(android.R.drawable.sym_action_chat)
-                .setContentTitle("promptpipe is running")
-                .setContentText("AI pages and the local API on 127.0.0.1:${App.PORT}")
-                .setContentIntent(open)
-                .addAction(Notification.Action.Builder(null, "Stop", stop).build())
-                .setOngoing(true)
-                .build()
+        val note = notification_build(open, stop)
         startForeground(1, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         return START_STICKY
+    }
+
+    // The notification is an Iske layout (assets/ui/notification.layout, NotificationLayout.kt).
+    private fun notification_build(open: PendingIntent, stop: PendingIntent): Notification {
+        val layout = assets.open("ui/notification.layout").bufferedReader().use { it.readText() }
+        val parsed = notification_parse(layout, mapOf("PORT" to App.PORT.toString()))
+        val runs = mapOf("stop" to stop)
+        val builder =
+            Notification.Builder(this, CHANNEL)
+                .setSmallIcon(android.R.drawable.sym_action_chat)
+                .setContentTitle(parsed.title)
+                .setContentText(parsed.text)
+                .setContentIntent(open)
+                .setOngoing(true)
+        parsed.actions.forEach { (label, fn) ->
+            runs[fn]?.let { builder.addAction(Notification.Action.Builder(null, label, it).build()) }
+        }
+        return builder.build()
     }
 
     companion object {

@@ -316,11 +316,8 @@
         PP.app_start_run(state).catch((e) => console.error(e));
       redraw(state);
     } catch (error) {
-      // Never a blank page (R8): the reason, Retry, and safe mode.
-      const app = document.getElementById("app");
-      app.innerHTML =
-        '<p style="padding:24px"></p><p style="padding:0 24px"><a href="/">Retry</a> · <a href="/?safe=1">Open in safe mode</a></p>';
-      app.firstChild.textContent = `Could not start: ${error.message}`;
+      // Never a blank page (R8): the reason, Retry, and safe mode (ui/start.js, Iske).
+      globalThis.app_page_open("failed", error.message);
     }
   };
 

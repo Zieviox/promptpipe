@@ -1,0 +1,5 @@
+// The background notification, in Iske (the subset Android's notification template can show:
+// the title, one text line, up to three buttons). Read by NotificationLayout.kt. NOT TESTED.
+# promptpipe is running
+## AI pages and the local API on 127.0.0.1:@PORT T
+## Stop @stop
