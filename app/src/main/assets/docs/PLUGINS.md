@@ -58,9 +58,7 @@ PP.plugin_set({ hooks: { reply_after } });
   `place` puts them in a menu: `"Chat"` (the chat's sheet; `data` is `{ chat }`, the chat's id),
   `"Reply"` (a reply's ⋯ sheet; `data` is `{ turn }`), `"Settings › <section>"`. A command only
   a dialog runs (its `command`) takes `place: ""`, so it stays out of the menus;
-- `sheets`: `{ name: (state, data) => ({ title, rows }) }`, opened with `PP.sheet_open(name,
-  data)`. Each of its `rows` is an item `{ label, sub, right, run }` (`PP.item_render` makes one); an item with `run` is
-  a tap. Sheets hold items only: no HTML;
+- `screen`: `{ data, functions }` for your own screens (below);
 - `functions`: shared with other plugins as `PP.<name>`;
 - `events`: `{ event_name: handler }` (`http_received`, `share_received`, `page_changed`,
   `reply_changed`, `job_changed`).
@@ -101,10 +99,10 @@ profile's order, each one's output feeding the next.
   (`url`, `method`, `headers`, `body`, `credential`: the name of a credential the platform adds
   for its hosts; you never see its value; `stream: true` with an `id` sends each line as
   `http_received`), `clipboard_write` (`{ text }`), `picker_open`, `content_export`.
-- **The screen**: `PP.item_render({ label, sub, right, run })` (a sheet item),
-  `PP.toast(text, error)`, `PP.dialog_open({ title, value, ok, choices, command, data })` (its
+- **The screen**: `PP.toast(text, error)`, `PP.dialog_open({ title, value, ok, choices, command, data })` (its
   command runs with `data` plus `value`, the text typed, and `choice`, the button),
-  `PP.sheet_open`, `PP.sheet_close`, `PP.command_run(id, data)`.
+  `PP.sheet_open(group, data)`, `PP.sheet_top_get(state)` (the sheet on top: `{ name, data }`),
+  `PP.sheet_close()`, `PP.command_run(id, data)`.
 - **The chat open now**: `PP.chat_get(state)` (its record, or `null`).
 - **Your plugin's page** (Settings › Plugins › your plugin) shows its settings (plugin.json) and
   its commands that have a `place`, so everything it adds is in one place. A block plugin's
@@ -178,6 +176,50 @@ whoever fixes the plugin an outline of the page.
 
 An `api` provider has no page: its `chat_send` and `model_list` hooks talk to the service through
 `http_fetch` (see the OpenAI-style API plugin).
+
+## Your own screens
+
+The whole screen is drawn by Iske, a short layout language (its reference:
+https://github.com/Zieviox/Iske/blob/main/spec/REFERENCE.md). A plugin's screens are Iske too: a
+`.layout` file listed in the manifest's `files`, and `screen` in `PP.plugin_set`.
+
+```
+# Word stats
+## @WS.TOTAL T_hint
+## @WS.CHATS L
+### @NAME @ws_chat_open
+#### @TEXT T
+## Back <
+```
+
+```js
+const screen_data = (state) => {
+  const top = PP.sheet_top_get(state);
+  if (!top || top.name !== "Word stats") return {};
+  return { WS: { TOTAL: `${state.chats.length} chats`, CHATS: state.chats.map((c) => ({ ID: c.id, NAME: c.name, TEXT: c.file })) } };
+};
+const ws_chat_open = (state, item) => PP.chat_open(item.ID);
+
+PP.plugin_set({
+  screen: { data: screen_data, functions: { ws_chat_open } },
+  commands: [{ id: "ws", label: "Word stats", place: "Chat", run: () => PP.sheet_open("Word stats") }],
+});
+```
+
+- Each `# Group` is a screen or a sheet; `PP.sheet_open("Word stats", data)` opens it, and
+  `PP.sheet_top_get(state).data` gives that `data` back.
+- `screen.data(state)` gives the `@CAPS` data your lines read. Keep it under one name of your
+  own (`WS` here), and return `{}` while your sheet isn't open.
+- `screen.functions` are the `@lowercase` taps: `(state, item)`, where `item` is the list item
+  tapped (its `@CAPS` fields). Give them names no other plugin uses.
+- Text boxes and toggles don't write into your data: use a tap that opens a dialog
+  (`PP.dialog_open`) and save in its command.
+- A group with the name of one of the app's own replaces it. With `-- ad` on its line,
+  `# Chat sheet -- ad`, your lines are added to the end of it instead. The last plugin loaded
+  wins.
+- A `.style` file (other than a theme's `theme.style`) is laid over the screen's style.
+- Safe mode loads only the app's own plugins, so only their layouts. If your layout or
+  `screen.data` breaks the screen, the app restarts in safe mode and names your plugin.
 
 ## Themes
 

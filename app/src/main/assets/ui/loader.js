@@ -231,14 +231,16 @@
       for (const [name, handler] of Object.entries(def.events || {}))
         event_on(name, handler);
       hooks[plugin.id] = { ...(hooks[plugin.id] || {}), ...(def.hooks || {}) };
-      // Commands join the screen's menus, Find and keys; sheets are opened by name.
+      // Commands join the screen's menus, Find and keys; a plugin's screen part (its layout
+      // groups' data and functions, PLUGINS.md "Your own screens") goes to the screen plugin.
       const commands = (def.commands || []).map((c) => ({
         place: plugin.manifest.name,
         ...c,
         plugin: plugin.id,
       }));
       PP.plugin_commands = [...(PP.plugin_commands || []), ...commands];
-      PP.plugin_sheets = { ...(PP.plugin_sheets || {}), ...(def.sheets || {}) };
+      if (def.screen)
+        PP.plugin_screens = [...(PP.plugin_screens || []), { plugin: plugin.id, ...def.screen }];
     };
     const page_files = [].concat(plugin.manifest.content_script || []);
     for (const file of plugin.manifest.files || []) {
