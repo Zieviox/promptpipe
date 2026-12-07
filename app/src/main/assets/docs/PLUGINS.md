@@ -25,7 +25,7 @@ folder; the catalogue only lists signed plugins.
 ```
 
 - `tags` say what it is: none (a **block** plugin: it goes into a profile and has a toggle),
-  `provider` with `web` or `api`, `theme` (CSS only), `passive` (commands only, no block),
+  `provider` with `web` or `api`, `theme` (an Iske style only), `passive` (commands only, no block),
   `runtime` (part of the app; `ui` too for the screen).
 - `pp` is the version of `PP` it was written for; `min_app` the oldest app it runs in.
 - `files` load in order: `.js` runs in its own scope, `.css` joins the screen, anything else is
@@ -181,14 +181,23 @@ An `api` provider has no page: its `chat_send` and `model_list` hooks talk to th
 
 ## Themes
 
-A theme is CSS that sets the screen's colour tokens under its own id:
+A theme is an Iske style file, `theme.style`, listed in the manifest's `files`. The screen lays it
+over its own style (`runtime-screen/screen.style`), so it sets Iske's colour roles: one line per
+role, the light colour then the dark one.
 
-```css
-:root[data-theme="my-theme"] { --bg: #101418; --raise: #182028; --text: #e8eef4; --accent: #7fb8ff; }
+```
+%primary #3f51c9 #aab6ff
+%surface #f6f4ef #15161a
+%on-surface #1f2024 #ece9e4
 ```
 
-The tokens: `--bg`, `--raise`, `--raise2`, `--line`, `--focus`, `--text`, `--muted`, `--accent`,
-`--on-accent`, `--ok`, `--error`, `--warn`, `--scrim`.
+The roles: `primary`, `on-primary`, `secondary-container`, `on-secondary-container`, `surface`,
+`surface-container-low`, `surface-container`, `surface-container-high`,
+`surface-container-highest`, `on-surface`, `on-surface-variant`, `outline`, `outline-variant`,
+`error`, `on-error`, `toggle-on`, `toggle-knob`. A role you leave out keeps the screen's colour.
+Give the same colour twice for a theme with one look in both modes (Ember, Paper). Text and its
+background should reach 4.5:1 (WCAG AA). The system bars take `surface`. With a theme on, its
+`primary` is the accent.
 
 ## Publishing a catalogue
 
