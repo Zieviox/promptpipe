@@ -15,7 +15,7 @@ import "core:strconv"
 import "core:sync"
 import "core:time"
 
-VERSION :: "1.0.0"
+VERSION :: "0.9.0"
 
 // The state that outlives one request; everything in it is on the heap and guarded by `mu`.
 State :: struct {

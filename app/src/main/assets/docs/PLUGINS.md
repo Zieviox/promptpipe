@@ -15,7 +15,7 @@ folder; the catalogue only lists signed plugins.
   "description": "Notes how many words each reply has.",
   "tags": [],
   "pp": 1,
-  "min_app": "1.0.0",
+  "min_app": "0.9.0",
   "files": ["main.js", "GUIDE.md"],
   "guide": "GUIDE.md",
   "settings": [
