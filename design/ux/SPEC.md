@@ -7,6 +7,7 @@ Source of truth: the interactive wireframe (live: https://claude.ai/artifact/TcV
 Local copy: `wireframe.html` (open in a browser) and `wireframe-script.js` (its logic) in this folder.
 Baseline screenshots of the current app: `/mnt/project-files/promptpipe/screens/alpha6/` (sheet: https://claude.ai/artifact/F1oy3VPd8Wq18PZWAMV26g).
 Every decision below was made by Gtex on 2026-11-07. Where this text and the wireframe differ, ask Gtex.
+**Since 2026-12-11 the decisions that count are in `design/DECISIONS.md`**: where this spec or the wireframe differs from it, that list wins (the newest decision wins).
 
 ## Rules that apply to all of it (Gtex)
 1. Fix root causes. Guards and workarounds only when there is no real solution; no stacks of guards.

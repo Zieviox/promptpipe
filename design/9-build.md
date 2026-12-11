@@ -511,3 +511,31 @@ the phone"):
 **Checks**: 77 plugin tests; the core's checks; Prettier clean; terms-check: 0 new strays, 230 names
 waiting, 1 old word (the contract's `part`). **Not run**: anything on the phone since build 1028;
 the Kotlin (`Keyboard.kt`, the popup rename) has never been compiled.
+
+## One reply from Send to saved, and the decision list, 2026-12-11
+
+Gtex, testing 0.9.0-alpha2: "It still feels like 2 different screens swapping rather than one
+system that can load", and "Thinking block is nowhere to be seen". The cause: a reply on its way was
+a separate item built from the `Send` (its own id, no tags, no versions, Send again and More
+hidden), and at save the saved `Turn` took its place; a new version (Send again, an edit) showed
+under the old one and jumped into its place at save; the saved turn kept only the thinking the
+site's last read had, so thinking seen while it came could vanish.
+
+- **One reply** (D11 to D13): `send_turns_add` (runtime-send) gives the screen the chat as it will
+  be: each send already the `Turn` it fills (`send_turn_get`, the same `turn_build` that
+  `turn_save` uses: its id `Send.turn`, the chat's tags, its place on the path, a new version shown
+  in place of the one it replaces). The screen draws turns only; a send adds loading (the busy
+  dot), Send now and Remove, Retry, Edit and Dismiss. Send again, More, the version arrows and Add
+  tag are there from the first moment, off (Iske `-- of@SAVED-`, M3 disabled, Prism's e19c6c8) until
+  saved.
+- **Thinking kept** (D12): the saved turn keeps the thinking that came while the reply was written
+  when the site's last read has none.
+- **The decision list** (`DECISIONS.md`): the one list of what Gtex agreed, from the app as on main
+  today (the newest decision wins), each decision with a check in the plugins' tests (`D` and its
+  number in the test's name, most in `test/test_decisions.js`): the screen drawn at 412 x 915 dp,
+  UI scale 70, and measured. `iske_update.py` keeps a new Iske only when they pass. Gtex's answers
+  on the older decisions are in its Parked part (D30 to D33).
+
+**Checks**: see the commit. **Not run**: anything on the phone. A folder's ✎ is under 48 dp (the
+drawer's D26 check runs as a todo, parked with D30).
+

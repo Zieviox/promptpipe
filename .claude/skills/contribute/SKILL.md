@@ -112,13 +112,17 @@ licence. Inside the app: functions over plain data, no classes, no state outside
 ## Checks before handing over
 
 ```sh
-cd promptpipe-plugins && npm test                      # the application, the screen and the site routine
+cd promptpipe-plugins && npm test                      # the application, the screen, the site routine, the decisions
 npx prettier@3.3.3 --check "**/*.js"                   # width 100 (.prettierrc); vendor/ excluded
 cd ../promptpipe && odin build core -out:build/ppcore -vet -strict-style && python3 core/test/test_core.py build/ppcore
 python3 scripts/terms-check.py                         # 0, or the line is reworded
 python3 .claude/skills/remake/scripts/name-check.py design   # when calls changed
 ```
 
+- **The decisions** (`design/DECISIONS.md`, Gtex 2026-12-11): before any change to the screen, read
+  the list; the checks named "D1" to "D29" in the plugins' tests are part of `npm test`. A red one
+  means the change undoes something Gtex agreed: stop and ask him. Never edit a check to pass, and
+  never bring back an older decision on your own: the newest one wins.
 - A plugin's files changed: `python3 scripts/catalogue_build.py` in promptpipe-plugins (the
   hashes), and the user signs on the phone (`scripts/catalogue_sign.py`).
 - A bigger change: the clone-detection skill; new duplicates are merged or listed as accepted.
