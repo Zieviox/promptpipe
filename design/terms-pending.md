@@ -357,7 +357,7 @@ to the closed verbs already. Each is Gtex's call like the rest of this list.
 
 ## runtime-screen (Iske)
 
-Nouns the Iske screen (Settings > Look, preview) needs; the verbs are already the closed list's.
+Nouns the Iske screen (Settings > Appearance, preview) needs; the verbs are already the closed list's.
 Proposed: `iske` (the layout language and its library, like `repo` for git), `effect` (what Iske asks the app to do after a tap), `dark` (the theme's mode as yes/no).
 
 - `effect_run`: effect not in the list

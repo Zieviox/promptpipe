@@ -10,7 +10,7 @@ Numbers, texts and limits are kept exactly; texts in quotes are the screen's wor
 
 ## 1. The screen
 
-### 1.1 Look (UC34, UC47)
+### 1.1 Appearance (UC34, UC47)
 
 - Accents: "Warm orange" (default), "Blue", "Green", "Rose", "Violet".
 - Light or dark: the system's (default), dark, light. A theme plugin sets its own colours; then
@@ -18,7 +18,7 @@ Numbers, texts and limits are kept exactly; texts in quotes are the screen's wor
 - The system bars and the area behind the pages follow the theme: its background colour, and
   light or dark worked out from it (dark when 0.299·R + 0.587·G + 0.114·B < 140). A change of the
   system's light or dark is followed at once.
-- UI scale: 60% to 200%, in whole percent; changing it says "UI scale N%". The Look page offers
+- UI scale: 60% to 200%, in whole percent; changing it says "UI scale N%". The Appearance page offers
   90%, 100%, 115%, 130%; keys change it by 5% (Ctrl+=, Ctrl+-) and Ctrl+0 goes back to 100%.
 
 ### 1.2 Model and options (UC10)
@@ -295,7 +295,7 @@ Numbers, texts and limits are kept exactly; texts in quotes are the screen's wor
   Save.
 - ‹ goes to "Chats and storage".
 
-### 1.26 Look page (UC34)
+### 1.26 Appearance page (UC34)
 
 - "Light or dark": System, Dark, Light (disabled with "The theme X sets its own colours").
 - "Accent" (its current name) → the accent list (radio).
@@ -590,12 +590,12 @@ Numbers, texts and limits are kept exactly; texts in quotes are the screen's wor
 
 - One page of groups, each with an icon and a line: Plugins ("Profile blocks and the plugin
   library"; with updates, a badge with their number instead of the arrow), Prompt library ("System
-  prompts you keep and link"), Look ("Theme, accent, quick actions"), Sites ("Pages at once,
+  prompts you keep and link"), Appearance ("Theme, accent, quick actions"), Sites ("Pages at once,
   waiting for replies"), Chats and storage ("Chat folder, move chats, Git"), Import and export
   ("Profiles, prompts, name clashes"), Local API ("Address, token, folder"), Advanced ("Reset,
   safe mode, core log"), Help ("Shortcuts, quick start"). Plugins and Prompt library open their own
   screens; the others a page with "‹ Settings".
-- **Look**: the Look controls (1.26); "Quick actions under replies": Newest reply only → Every
+- **Appearance**: the Appearance controls (1.26); "Quick actions under replies": Newest reply only → Every
   reply → Collapsed (a tap goes to the next); "More": "Stay at the bottom while a reply comes in"
   ("Only if you were already there. Scrolled up, your place never moves."), "Enter sends"
   ("Shift+Enter makes a new line").

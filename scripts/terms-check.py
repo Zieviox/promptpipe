@@ -18,6 +18,7 @@ The words (see README "Words" for the full table):
   the app's modules   App part -> core plugin;  Message plugin / Tool -> plugin / passive
   background pages    site view tabs -> pages
   saved prompts       the System prompt plugin -> the prompt library (linked prompt blocks)
+  the looks settings  Look / look.* -> Appearance / appearance.* (2026-12-09)
 Lines that mention "legacy" are migration code reading old saved data, and may use old names.
 
 Then the names against the list itself (design/3-terms.md, beside the code): every function's
@@ -55,6 +56,7 @@ WORDS = [
     ("tool", r'(?i)\btools?\b(?! *\()|"tool"', r"(?i)tools/hash|hash\.py|build-tools|toolchain|tooltip|devtools|own tools", r"qwen-chat/content\.js$"),
     ("site view tab", r"(?i)svtab|newTab\b|closeTab\b|pickTab\b|new tab\b|close tab\b|tab closed|tab is chosen|choosing a tab", None),
     ("system prompt plugin", r'system-prompt\b|openLibrary\(ctx', None),
+    ("look", r'\blook\.(mode|accent|theme|scale|text|quick_actions|stay_at_bottom|enter_sends|selection_ordered)\b|\bLOOK\.|"Look"|› Look\b|^#+ Look\b|\bLook (page|settings|section)\b', None),
 ]
 
 def files():

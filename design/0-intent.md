@@ -97,7 +97,7 @@ Every goal a person can reach. Each becomes a driving port later. "→" is the r
   which failed; leave safe mode.
 
 ### Settings and help
-- **UC34** Look: theme, light or dark, accent, UI scale, text size, quick actions under replies,
+- **UC34** Appearance: theme, light or dark, accent, UI scale, text size, quick actions under replies,
   staying at the bottom while a reply comes in.
 - **UC35** Sites: how many pages at once, waiting limits.
 - **UC36** Chats and storage: the chats folder (move with or without copying, back to the default),

@@ -95,7 +95,7 @@ Requirements win over the screenshots (U 2026-11-21).
 - **UC18 Find**: text in every chat, with `#tag`, `in:folder`, `"exact phrase"`, `is:you`,
   `is:ai` (F); fast with thousands of chats, without reading every file in full each time (#212).
   The same search finds the app's commands and settings (F, seen in the shortcuts list).
-  Ctrl+K, Ctrl+F and F3 open it; a command or setting result says where it lives ("Settings › Look") and its shortcut, and picking it opens that place and briefly highlights the control (F, from the old app's code).
+  Ctrl+K, Ctrl+F and F3 open it; a command or setting result says where it lives ("Settings › Appearance") and its shortcut, and picking it opens that place and briefly highlights the control (F, from the old app's code).
 - **UC19 Chat details**: title, chat tags, provider and model, the chat's history (F).
 - **UC20 Tags**: a chat tag goes on every message; a message tag on one; a tag ending in `#`
   counts up (`part#` → `part1`, `part2`) (F); whether the count runs within each chat or across all
@@ -152,7 +152,7 @@ Requirements win over the screenshots (U 2026-11-21).
 
 ### Settings and help
 
-- **UC34 Look**: light or dark (or the system's), accent, UI scale, text size, themes (plugins),
+- **UC34 Appearance**: light or dark (or the system's), accent, UI scale, text size, themes (plugins),
   quick actions under replies, stay at the bottom while a reply comes in (UC8), Enter sends (F).
   Quick actions under replies: on the newest reply only (default), on every reply, or off; a tap shows or hides them on one reply. UI scale: Ctrl+= and Ctrl+- make it bigger or smaller, Ctrl+0 back to 100% (F, from the old app's code).
 - **UC35 Sites**: pages at once (default 5, a warning above 5), waiting limits (F).
@@ -442,7 +442,7 @@ the keys and help all read this one list (Q2); plugins add theirs (`menu_items`)
 | Plugin guide | Settings › Plugins | |
 | Storage check; Git history | Settings › Chats and storage | |
 | Settings | Settings | Ctrl+comma |
-| Accent; Bigger UI; Smaller UI | Settings › Look | —; Ctrl+=; Ctrl+- |
+| Accent; Bigger UI; Smaller UI | Settings › Appearance | —; Ctrl+=; Ctrl+- |
 | Shortcuts and help | Help | Ctrl+? |
 | Quick start | Help | |
 | Find | everywhere | Ctrl+K, Ctrl+F, F3 |
@@ -540,7 +540,7 @@ and only some reached the build notes).
 every named feature; the list of plugins is the Catalogue where a title is needed (the tab goes in
 the arrangement pass); Runtime plugins; the filter chips follow the tags (Providers, Themes,
 Passive, Message); Plugin sources with Add repository; Prompt Library. "The code 'Look' is not even
-an agreed on term" (11-24): Look and the Settings sections are decided in the arrangement pass.
+an agreed on term" (11-24): Look and the Settings sections are decided in the arrangement pass. Decided 2026-12-09 (Gtex): Appearance.
 
 **The screen as data (11-24)**: "We need a schematic for the screen that is agnostic and
 automatable", after the review found the screen written by hand, 3.3 times its budget

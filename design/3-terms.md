@@ -141,7 +141,7 @@ is computed (`value_get`, a pure function), never stored.
 | `api_token_hash` | string | how the core checks the local API token (the token itself is a credential, UC37); the core trusts it only while the file's revision is the one it wrote (D7) |
 | `settings` | map setting key → value | only values you changed; the rest are linked to the schema's defaults (`Setting_Def`, D8), so nothing is stored twice |
 
-App settings are keys like `storage.chats_folder` (where the chats folder is, UC36), `chats.provider` (for new chats, UC9), `chats.profile` (the active one, UC22), `look.mode`, `look.accent`, `look.scale`, `sites.pages` (default 5), `sites.idle_min`, `sites.total_min`, `look.enter_sends`, `look.stay_at_bottom` (on),
+App settings are keys like `storage.chats_folder` (where the chats folder is, UC36), `chats.provider` (for new chats, UC9), `chats.profile` (the active one, UC22), `appearance.mode`, `appearance.accent`, `appearance.scale`, `sites.pages` (default 5), `sites.idle_min`, `sites.total_min`, `appearance.enter_sends`, `appearance.stay_at_bottom` (on),
 `git.commit` (on), `git.name`, `git.email`, `git.remote`, `git.auto_push`, `tags.counter_scope` (each chat, all chats), `api.folder`, `updates.check` (off, daily, weekly),
 `updates.bundle`, `import.clash`, `help.button`, `help.seen.<place>`. The full list is the schema,
 written with the function list.
@@ -436,7 +436,7 @@ the screenshots only where the design has no word; one meaning per term):
 | `store_local` | `local_storage` | the Web API's name |
 | `Block.n` | `Block.number` | a word, not a letter |
 | `Ui.select`, `Ui.find` | `Ui.selection`, `Ui.query` | fields are nouns |
-| `chats.enter_sends` | `look.enter_sends` | the design puts it under Look (UC34) |
+| `chats.enter_sends` | `appearance.enter_sends` | the design puts it under Appearance (UC34) |
 | examples that weren't real calls | the contract's calls | one set of names |
 
 ### Words that differ from the screenshots

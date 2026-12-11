@@ -8,7 +8,7 @@ leaves your phone except what the site itself receives.
 ## 1. First start
 
 1. Allow notifications: the app keeps running in the background with one.
-2. Allow all files access when asked (Settings › Chats and Storage), so your chats live in
+2. Allow all files access when asked (Settings › Advanced › Chats and Storage), so your chats live in
    `Documents/PromptPipe`, where other apps can see them. Without it they stay in the app's own
    folder.
 3. Tap the provider's name at the top (DeepSeek, Qwen, …) and **Open its site**. Log in once;
@@ -66,21 +66,21 @@ leaves your phone except what the site itself receives.
 
 ### Git History and backup
 
-Every change is a commit in your chats folder. Settings › Git: your name and email and a remote
-(e.g. a private GitHub repository); in Settings › Credentials, add its token named `git token`
+Every change is a commit in your chats folder. Settings › Advanced › Git: your name and email and a remote
+(e.g. a private GitHub repository); in Settings › Advanced › Credentials, add its token named `git token`
 for the host `github.com`. Then **Push now**, or turn on automatic pushes.
 
 ### The local API for other apps
 
 While promptpipe runs, apps on this phone (and pages in its browser) can use it like an OpenAI
 API: base URL `http://127.0.0.1:7790/v1`, model = a profile's name, API key = the token in
-Settings › Local API (always required). Each request is a new chat, or add `"chat": "<chat id>"`
+Settings › Advanced › Local API (always required). Each request is a new chat, or add `"chat": "<chat id>"`
 to continue one. Replies stream; the answer says which chat it went to.
 
 ### Safe mode
 
 If a plugin of yours stops the app from starting, it opens in **safe mode** with only the
-built-in plugins, and says which one failed. Settings › Advanced leaves it.
+built-in plugins, and says which one failed. Settings › Advanced › Troubleshooting leaves it.
 
 ### Keys
 

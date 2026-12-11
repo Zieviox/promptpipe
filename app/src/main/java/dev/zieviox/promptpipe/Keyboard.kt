@@ -19,7 +19,7 @@ import org.mozilla.geckoview.GeckoView
 // touch selection over in order. Only what the keyboard is told changes: the selection on the page
 // stays as the engine made it (its direction is how it knows which handle you're dragging).
 
-// On unless the setting look.selection_ordered is off (keyboard_set).
+// On unless the setting appearance.selection_ordered is off (keyboard_set).
 object Keyboard {
     @Volatile var ordered = true
 }

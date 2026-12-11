@@ -494,7 +494,7 @@ the phone"):
   buttons go under the text once it needs a second line (measured beside them, so it doesn't flip);
   a container scrolls the box, so a selection handle scrolled out isn't drawn over the chat; no
   press in the message area takes the cursor away; selections reach the keyboard start first
-  (`keyboard_set`, `Keyboard.kt`, the setting `look.selection_ordered`); no state kept in the module.
+  (`keyboard_set`, `Keyboard.kt`, the setting `appearance.selection_ordered`); no state kept in the module.
 - **Thinking** (UC1.3): the new reply's (Qwen opens its drawer only from the new reply's card; the
   page reader leaves out thinking that was there before sending); one block before and after the
   reply, open while it streams, folded once saved; how long it thought is measured by the app.
