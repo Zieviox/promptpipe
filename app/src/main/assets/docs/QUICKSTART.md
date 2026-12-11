@@ -23,6 +23,9 @@ leaves your phone except what the site itself receives.
 - Swipe a reply **right** to quote it, **left** to copy it. A code block has its own **Copy**.
 - **↑** in an empty message box puts your last message back to edit and send again.
 - **⤢** makes the message box big for long text.
+- **◂ ▸** under a reply go between its versions and branches: **↻ Send again** keeps the old
+  reply as a version; **✎** on your message edits and sends it again, which branches the chat
+  from that message.
 - Send more while a reply is coming: the messages **queue** under the chat and go out in order;
   each can be moved up, edited or removed.
 - A failed send says why: **Check** keeps the reply the site is giving anyway, **Retry** sends

@@ -5,6 +5,12 @@ tagged `runtime`), so everything here is what the app's own code uses. Install y
 (a GitHub folder, a `plugin.json`, a `.zip`), from an AI's answer, or put it in your plugins
 folder; the catalogue only lists signed plugins.
 
+> **Put your plugin in the profile.** A plugin that adds to what's sent is a block of a profile,
+> so its buttons go there too: on its block's page (`place: "Block"`), or in its own panel on the
+> profile page, closed until opened (`place: "Profile"`). The chat's sheet, a reply's sheet and
+> Settings (`"Chat"`, `"Reply"`, `"Settings › <section>"`) are for plugins that change the whole
+> app, such as Sub-chats. The app doesn't enforce it: it's how people find a profile's things.
+
 ## plugin.json
 
 ```json
@@ -55,9 +61,14 @@ PP.plugin_set({ hooks: { reply_after } });
 
 - `hooks`: functions the app calls (below);
 - `commands`: `[{ id, label, place, key, run(state, data) }]`, listed in Find, help and the keys.
-  `place` puts them in a menu: `"Chat"` (the chat's sheet; `data` is `{ chat }`, the chat's id),
-  `"Reply"` (a reply's ⋯ sheet; `data` is `{ turn }`), `"Settings › <section>"`. A command only
-  a dialog runs (its `command`) takes `place: ""`, so it stays out of the menus;
+  `place` puts them on a page (see the box at the top): `"Block"` (the block's page: Edit profile ›
+  the block; `data` is `{ chat, profile, block }`), `"Profile"` (your plugin's panel on the
+  profile page; `data` is `{ chat, profile }`), `"Chat"` (the chat's sheet; `data` is `{ chat }`,
+  the chat's id), `"Reply"` (a reply's ⋯ sheet; `data` is `{ turn }`), `"Settings › <section>"`.
+  Run from Find or your plugin's page, a `"Block"` or `"Profile"` command gets the open chat's
+  profile (no `block`). A command only a dialog runs (its `command`) takes `place: ""`, so it
+  stays out of the menus; so do the taps of your own screen: those are `screen.functions`, not
+  commands;
 - `screen`: `{ data, functions }` for your own screens (below);
 - `functions`: shared with other plugins as `PP.<name>`;
 - `events`: `{ event_name: handler }` (`http_received`, `share_received`, `page_changed`,
