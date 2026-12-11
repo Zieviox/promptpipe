@@ -113,6 +113,12 @@ sending; it enters the history with the message that sends it.
 `updated`. All prompts in `prompts.json`. Owner: the runtime's profiles module. Which profiles link
 it is derived from the profiles (not stored).
 
+**`Library_Item`**: what a plugin keeps for every chat and every profile, such as a character card:
+`id`, `name`, `type` (what it is, the plugin's word, e.g. `card`), `plugin` (the id of the plugin that
+owns it) and `data` (the plugin's own shape). All in `library.json`, beside `prompts.json`. Owner:
+the plugin named in `plugin`, through `PP` (`record_create`, `record_set`, `record_delete`). The
+app only keeps and saves them; it never reads `data`.
+
 **Linked or own (D8)**: where a value comes from when a chat doesn't set its own. The effective value
 is computed (`value_get`, a pure function), never stored.
 
@@ -241,6 +247,7 @@ function (the only writer).
 | `app` | `{ version, platform, safe_mode, calls }` (`calls`: what the platform offers, P5) |
 | `config` | `Config` |
 | `prompts` | list of `Prompt` |
+| `library` | list of `Library_Item` |
 | `plugins` | list of `Plugin` |
 | `catalogue` | list of `Catalogue_Entry` (with their source) |
 | `credentials` | list of `Credential` (the listing) |
@@ -306,6 +313,7 @@ function (the only writer).
 | `Chat`, `Turn`, `Attachment`, the readable file | runtime, chats module | the chat's data folder; the readable `.md` |
 | a plugin's data for a chat (`chat_data`) | that plugin, through `PP` (`record_set`) | the chat's data folder, `<plugin id>.json` |
 | `Prompt` | runtime, profiles module | `.promptpipe/prompts.json` |
+| `Library_Item` | the plugin named in its `plugin` | `.promptpipe/library.json` |
 | `Config` and everything in it | runtime, settings module | `.promptpipe/config.json` |
 | `Credential` | platform | its credential store |
 | your plugin copies | runtime (copy) and you (edit) | `.promptpipe/plugins/` |
@@ -402,7 +410,7 @@ and its parts (`sheet`, `drawer`, `menu`, `toast`, `dialog`, `item`), `theme`, `
 `commit`, `view` (the site view), `content` (what's exported), `chat_section` (a plugin's part of the readable chat file), `picker` (the system's file
 picker), `clipboard`, `url`, `vibration`, `bars` (the system bars), `storage`, `storage_access`,
 `service` (the background service), `api_token`, `chats_folder`, `chat_data`, `catalogue`,
-`record` (any record of a collection), `collection`, `popup` (a sign-in window a site opens),
+`library` (what plugins keep for all chats), `card` (a character card kept in the library) with its `lorebook`, `entry`, `field`, `picture`, `summary`, `extra` (a card's data nothing uses, kept), `macro` (`{{char}}`), `excerpt`, `png`, `bytes`, `text`, `record` (any record of a collection), `collection`, `popup` (a sign-in window a site opens),
 `report` (the page report), `share` (what another app shares in), `back` (the Back button), `value` (a
 choice's effective value, linked or own, D8).
 
