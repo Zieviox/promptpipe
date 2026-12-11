@@ -539,3 +539,28 @@ site's last read had, so thinking seen while it came could vanish.
 **Checks**: see the commit. **Not run**: anything on the phone. A folder's ✎ is under 48 dp (the
 drawer's D26 check runs as a todo, parked with D30).
 
+
+## The parked decisions built (D30 to D33), 2026-12-11
+
+Gtex: "Do the parked". Each has its check in the plugins' `test/test_decisions.js`; Iske's parts
+are Prism's (8d16fe5, 29cf3e0, cfe9ca1), pulled with `iske_update.py` (the checks passed).
+
+- **D33, one item per turn**: the chat's list had two items per turn (your message, the reply), and
+  Iske's "N new" counts items, so a new reply counted twice. A turn is now one item (your
+  message's group, then the reply's); Iske puts 16 dp between an item's top-level groups in a
+  `pl` list, as between items (measured: 11.2 px at UI scale 70, as before).
+- **D31, thinking open while it thinks**: found in git: on 2026-11-24 (df2c754) the block was
+  open by your tap, else while "thinking and no reply yet", and folded once the reply's text
+  started; lost when the screen moved to Iske (the layout said `ec`, closed). Now `e@THINK_OPEN`
+  (open while the send thinks with no reply text yet); a tap's choice stays (Iske keeps it).
+- **D32, Pause and Resume**: the line over a chat's first waiting message ("1 message waiting",
+  why it holds, Pause or Resume), as `queue_bar_render` had it before e15a9c5 (2026-11-29). The
+  queue itself (`queue_pause`, `hold_get`) never lost it.
+- **D30, picking folders and ✎**: a folder's ✎ did nothing because the header's own target lay
+  over it (Iske 29cf3e0 fixes it). A hold on a folder picks it (`Ui.selection.folders`, a hold
+  again unpicks it); a picked chat or folder shows ✎ (a chat's in place of its time); a chat's
+  opens it with its Chat sheet (the sheet edits the open chat), a folder's its menu; editing ends
+  picking unless several are picked. Pin, Move and Delete act on the picked chats, off when none
+  is (M3 disabled). The folder piece takes `$picked` (Iske cfe9ca1: params as modifier sources).
+
+**Checks**: see the commit. **Not run**: anything on the phone.

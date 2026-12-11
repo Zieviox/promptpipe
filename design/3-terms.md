@@ -272,7 +272,7 @@ function (the only writer).
   (to continue, or none), `messages`, `stream`, `status` (UC41). (Its send points to it, not the other way.)
 - **`Ui`**: `sheets` (a stack of `{ collection, id }`: a collection, or one record of it; a plugin's
   own sheet by its name; Back takes the top one, R5), `drawer`,
-  `site_view` (`{ open, page }`), `selection` (`{ on, ids }`), `query` (Find's), `help` (the ?
+  `site_view` (`{ open, page }`), `selection` (`{ on, ids, folders }`: the picked chats and folders, D30), `query` (Find's), `help` (the ?
   mode), `tour` (`{ place, stop }`), `composer` (`{ expanded }`), `unfolded` (the ids you unfolded, Q5),
   `scroll` (map place → position, so each place comes back where you left it, UC8), `unseen`
   (map chat → the first new reply's turn id, for "↓ 1 new", UC8), `toasts` (list of

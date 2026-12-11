@@ -15,12 +15,12 @@ Rules (Gtex 2026-12-11):
 3. **Red means stop.** A change that turns a check red undoes a decision. The change stops and
    Gtex is asked; the check is never edited to pass.
 4. **Only Gtex's words change a decision.** A new line with his words replaces the old one
-   ("D7 replaced by D33"), and only then does its check change.
+   (like D31 replacing D5 while a reply is written), and only then does its check change.
 5. **Iske updates go through the same checks.** A new Iske pin (`scripts/iske_update.py`) moves
    only when the checks pass.
 
 States: **rest** = a chat with saved replies, **writing** = a reply on its way, **queued**,
-**failed**, **picking** = chats picked in the drawer, **light** and **dark**.
+**failed**, **picking** = chats and folders picked in the drawer, **light** and **dark**.
 
 ## Chat
 
@@ -41,6 +41,9 @@ States: **rest** = a chat with saved replies, **writing** = a reply on its way, 
 | D13 | A new version (Edit, Send again) shows in place of the one it replaces, with its version number, from the moment it's sent | follows D11 | writing |
 | D14 | A message sent while a reply comes waits under the chat, with Send now and Remove | UC2 | queued |
 | D15 | A failed send says why, with Retry, Edit and Dismiss | UC4 | failed |
+| D31 | Thinking is open while it thinks and folds once the reply is being written; opened or closed by a tap, it stays so (replaces D5's "closed" while writing). This is how it worked on 2026-11-24 (df2c754: open = your tap, else "thinking and no reply yet"), lost when the screen moved to Iske | Gtex 2026-12-11: "Thinking open is a yes, but find the code ... of when it worked and how" | writing, rest |
+| D32 | Over a chat's first waiting message: how many wait, why they hold, and Pause or Resume (lost with the move to Iske, e15a9c5, 2026-11-29; the queue itself could still pause) | UC2; Gtex 2026-11-23: "I also need a pause queue button" | queued |
+| D33 | Your message and its reply are one item, so a new reply counts once ("1 new"); 16 dp between them, as between turns | Gtex 2026-12-11: "new replies count both the user message and the reply instead of only one of them" | rest, writing |
 
 ## Chats drawer
 
@@ -50,9 +53,10 @@ States: **rest** = a chat with saved replies, **writing** = a reply on its way, 
 | D17 | Its header: Chats, ? Help, ✕ | wireframe; ✓ gone with D21 (2026-12-11) | rest |
 | D18 | Chats have no icons; a second line only when the chat has tags (the tags); the time at the end | Gtex 2026-12-07 | rest |
 | D19 | The open chat is marked | 2026-12-07 | rest |
-| D20 | A folder: › on the left, the folder icon, its plain name, its chat count, ✎ | 2026-12-07; ✎ back 2026-12-09 | rest |
+| D20 | A folder: › on the left, the folder icon, its plain name, its chat count (its ✎ only while it's picked: D30) | 2026-12-07; ✎ back 2026-12-09, picked only since D30 | rest |
 | D21 | Hold a chat and move to drag it; let go without moving to start picking with it | Gtex 2026-12-11: "Rearranging starts on hold" | rest, picking |
 | D22 | While picking, a bar in New chat's place: ✕, N picked, Pin, Move, Delete; dragging a picked chat moves all picked | 2026-12-11 | picking |
+| D30 | Folders take a hold like chats (it picks the folder; a hold again unpicks it, a tap still opens it). A picked chat or folder shows ✎ (on a chat, in place of its time): a chat's opens it with its Chat sheet, a folder's its menu (Rename, New chat here, Delete folder). Editing ends picking unless several are picked. Pin, Move and Delete act on the picked chats, off when none is picked | Gtex 2026-12-11: "maybe for both the folder and chat, it would be the edit icon but only shows when selected (cancel select mode on edit unless multiple items are selected)" | picking |
 
 ## Pages and sheets
 
@@ -68,15 +72,7 @@ States: **rest** = a chat with saved replies, **writing** = a reply on its way, 
 
 ## Parked: agreed, not built yet
 
-Gtex 2026-12-11 answered the older decisions that differed from the app. These wait until he says
-go; each gets its check when it's built.
-
-| # | Decision | Since, in whose words |
-|---|---|---|
-| D30 | ✎ shows on a folder or a chat only while it's picked; editing ends picking unless several are picked; folders take a hold like chats. Today folders don't take a hold and their ✎ does nothing | Gtex 2026-12-11: "maybe for both the folder and chat, it would be the edit icon but only shows when selected (cancel select mode on edit unless multiple items are selected)" |
-| D31 | Thinking is open while the reply comes and folds once it's done (replaces D5's "closed" while writing; the fold at save is the one movement D11 allows). First find in git when it last worked and how | Gtex 2026-12-11: "Thinking open is a yes, but find the code ... of when it worked and how" |
-| D32 | Pause and Resume for a chat's queue, back on the screen. The queue can still pause, but its button was lost with the move to Iske (e15a9c5, 2026-11-29) | UC2; Gtex 2026-11-23: "I also need a pause queue button" |
-| D33 | A new reply counts once: today the count takes your message and the reply as two | Gtex 2026-12-11 |
+None now: D30 to D33, parked on 2026-12-11, were built the same day (Gtex: "Do the parked").
 
 Dropped by Gtex 2026-12-11: a move handle on every chat ("No need for move handles") and a ✓ to
 start picking ("No need for a separate start picking").
