@@ -34,6 +34,23 @@
     return { stages: Object.keys(stages) };
   };
 
+  // A stop ends the waits running when it comes, not the ones that start after them (2026-12-12:
+  // Send again and Check after a stop failed at once with "Stopped": only a new message cleared it).
+  const WAITS = ["site_send", "site_regenerate", "site_read"];
+  let waiting = 0;
+  const stage_run = async (m) => {
+    const stage = stages[m.name];
+    if (!stage) throw Object.assign(new Error(`${m.name} isn't in this page's scripts`), { code: "unimplemented" });
+    if (!WAITS.includes(m.name)) return stage(m.data, provider);
+    if (!waiting) cancelled = false;
+    waiting += 1;
+    try {
+      return await stage(m.data, provider);
+    } finally {
+      waiting -= 1;
+    }
+  };
+
   const call_run = async (m) => {
     const reply = { type: "reply", id: m.id };
     try {
@@ -44,10 +61,7 @@
         reply.data = stages.site_shown ? (await stages.site_shown(m.data, provider)) || {} : {};
       }
       else {
-        const stage = stages[m.name];
-        if (!stage) throw Object.assign(new Error(`${m.name} isn't in this page's scripts`), { code: "unimplemented" });
-        if (m.name === "site_send") cancelled = false;
-        const result = await stage(m.data, provider);
+        const result = await stage_run(m);
         reply.data = Array.isArray(result) ? { list: result } : result || {};
       }
     } catch (error) {

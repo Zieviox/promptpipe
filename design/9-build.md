@@ -719,3 +719,22 @@ Blob without a type is not the cause. Now the preview says "No picture: <reason>
 card 2.2.1); the cause waits for that line. **Checks**: D46 (Save page code writes the page's
 HTML under export/pages), Tavern JSON lines with the picture from the data, a card with a broken
 image still comes in and the preview says why. **Not run**: the phone, the real sites.
+
+**Chat messages through the phone's page script on a Qwen-like page (Gtex 2026-12-12 18:24:
+"Test sending messages and stuff too")**. A new check runs a chat message from Send to the saved
+reply through the phone's own page script (ppext page.js, with a stand-in of the platform's port)
+on a stand-in Qwen page (test/fixtures/qwen-page.html, as Gtex's page code of 18:32 shows a phone:
+while Qwen thinks, the reply holds only a status card with the title of what it thinks about,
+beside Skip; the thinking card and the answer come after). It found: (1) after any Stop, Send
+again and Check failed at once with "Stopped": page.js kept the stop until the next new message.
+Now a stop ends only the waits that run when it comes (`stage_run`; app change, needs a build).
+(2) Send again while Qwen still writes found no Regenerate (Qwen shows it only on a finished
+reply): the site's Stop is pressed first, then Regenerate is waited for (`regenerate_find`,
+runtime-site 1.2.0). (3) On a phone the live thinking was empty: the plugin read only the
+desktop's thinking. The status title is now read as the live thinking, and dropped at save when
+the drawer gives the whole thinking (qwen-chat 3.6.0). (4) Check while the reply is written
+waited for the page (up to 30 s with Stop still on) and dropped the message's notes: it now takes
+what the page shows at once and keeps the notes (runtime-send 1.3.1). **Checks**: 211 of 211;
+new: D11/D12 on the Qwen-like page (thinking while it thinks, one reply, Skip never tapped),
+Send again while it writes (the site's Stop pressed once, 2 versions, 2/2), Check while it writes
+(at once, the notes kept). Each fails on the old code. **Not run**: the phone, the real Qwen.
