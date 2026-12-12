@@ -594,3 +594,27 @@ Gtex's go 06:15 ("Other than that: go"), from Herald's list and Gtex's changes o
 **Checks**: 181 of 181 (card flow 5, card decisions 9, card unit 16), terms check back to the 15
 names that broke the list before. **Not run**: anything on the phone; card sites (the cloud
 cannot reach Chub).
+
+## Gtex's card sites update (2026-12-12, D44)
+
+Gtex tested 0.9.0-alpha4 on the phone and sent his own update: Character card 2.1.0 and a new
+plugin, Card sites 1.1.0 (`card-sites`). Merged as cards 2.1.1 and card-sites 1.1.1.
+
+- **What the phone showed**: api.chub.ai answers the app's own request with 403, and the page's
+  request to api.chub.ai fails with "NetworkError". Chub's page crashed in the site view on a
+  bad saved value (`CHUBEVENTSOBJ` with no `active` list).
+- **Gtex's update**: the card sites code is its own plugin, which needs the Character card plugin
+  (it calls `card_link_read`, `card_bytes_read`, `card_node_read`, `card_preview_open`). The page
+  reads the card itself: the addresses Chub's own page asked for, the card picture on
+  avatars.charhub.io, the public data on gateway.chub.ai then api.chub.ai, then Chub's download.
+  The page script removes the bad saved value and loads the page again once.
+- **Changed on merge**: `card_node_read` reads Chub's field names (card-fetcher's map, MIT):
+  Chub's `first_message` is the opening, its `description` the creator notes, and so on; before,
+  a card from Chub's data had no opening. 14 names renamed to the term list. `"order": 60`, so
+  Card sites loads after the Character card plugin and its Library section comes last. The
+  export toasts give the full path (Gtex could not find the export folder).
+- **Open for Gtex**: the app's second try sends Chub's own Origin and Referer after Chub refused
+  the app. That goes against "no bot-protection bypass"; decision card in Spec Ops' thread.
+
+**Checks**: 188 of 188 (Card sites unit 6, D44 check on the real app). **Not run**: anything on
+the phone; the sites (the cloud cannot reach them).
