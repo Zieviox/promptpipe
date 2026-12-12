@@ -702,3 +702,20 @@ Base64 decode) still run only at save, so their change shows then. **Checks**: 2
 D11 on a site (the reply while written and the saved reply, part by part, with a model the page
 shows and a tag added while written; it fails on the old send code), test_live "the live reply
 is read as the saved one" (fails on the old page code). **Not run**: the phone, the real sites.
+
+**Save page code, Character Tavern's JSON lines, the preview's missing picture (Gtex
+2026-12-12 17:06-17:10)**. Gtex: "How about you give a page code option?" The site view's menu
+has Save page code (runtime-screen 1.17.0, D46): the page report call (`site_report_build`) takes
+`whole` and gives the page's own HTML, saved in the app folder's export/pages/<provider>-<time>.html
+(a file: a page is often bigger than a phone's clipboard takes). Character Tavern (Card sites
+1.7.0): the page data came as JSON lines ("unexpected non-whitespace character after JSON data at
+line 2"): SvelteKit puts each promise's value on a later line; `page_data_parse` reads them and
+`page_data_read` puts each value in place of its promise. The download address answered 404: a
+picture address in the card's data, then a picture on the page that names the card, is tried; the
+report lists the card's keys. AI Character Cards imported with no picture in the preview: the
+picture could not be made on the phone, and `bytes_read` hid why (`catch(() => "")`). Firefox
+reads a picture's type from its bytes (gecko ImageBitmap.cpp, `GetMimeTypeFromContent`), so a
+Blob without a type is not the cause. Now the preview says "No picture: <reason>." (Character
+card 2.2.1); the cause waits for that line. **Checks**: D46 (Save page code writes the page's
+HTML under export/pages), Tavern JSON lines with the picture from the data, a card with a broken
+image still comes in and the preview says why. **Not run**: the phone, the real sites.
