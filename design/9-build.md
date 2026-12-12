@@ -642,3 +642,16 @@ It is on the Profiles page, in Quick edit's profile menu and in the Edit profile
 (D44). "Titles need to look cleaner instead of like a button": Iske dcf8060 gives section headers
 no filled box. **Checks**: 197 of 197; the menu in Chromium (pick a profile; New profile from the
 menu makes it the chat's profile and opens its page). **Not run**: the phone.
+
+**The site view's menu (D46; the screen 1.15.0, Card sites 1.4.0)**. Gtex (14:39): "Gimme a
+"copy page report" option in the browser burger plz / Also give me the ability to close it".
+The ⋯ beside the address (it copied the report at once, with no menu) is now ⋮ with a menu: Copy
+page report, Close this page, Close the site view. Each closes the menu first. Close this page
+is for pages with no ✕ on their tab (card site pages are never linked to a chat). The site page
+is the platform's view over the screen, so it would cover the menu: the page now hides while a
+sheet, a menu, the drawer or a dialog is open over the site view (`view_page_get`), and shows
+again when it closes. Card site pages had no `site_report_build`; card-sites-page.js now gives
+one: the site, card page yes or no, each request of the last read with its answer (query values
+removed), and the site's own fetch and XHR requests. The stand-in platform got `view_set`.
+**Checks**: 199 of 199 (new: D46 in Chromium, the page report on a stand-in PepHop page).
+**Not run**: the phone, the real sites.
