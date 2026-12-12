@@ -618,3 +618,14 @@ plugin, Card sites 1.1.0 (`card-sites`). Merged as cards 2.1.1 and card-sites 1.
 
 **Checks**: 188 of 188 (Card sites unit 6, D44 check on the real app). **Not run**: anything on
 the phone; the sites (the cloud cannot reach them).
+
+**Then, the other card sites (Card sites 1.2.0, Character card 2.2.0)**, from card-fetcher v1.0.77
+(Gtex: "Why not get it from there?"; its source came from the Go module mirror, MIT): Character
+Tavern, WyvernChat, PepHop, NyaiMe and AI Character Cards, the sites with no login. As with Chub,
+the page reads: `SITE_READS` in the page script asks the site for the card's data and its card
+picture; `card_site_build` (cards-sites-build.js, with card-fetcher's licence) puts the site's
+fields over the picture's card (a blank site field keeps the card's). A picture the page cannot
+get, the app gets with an ordinary request. Chub's pattern takes any subdomain (venus.chub.ai).
+`wyvern` joins the term list; the terms check allows the licence's "WARRANTY OF ANY KIND".
+**Checks**: 197 of 197 (new: 5 unit, 4 page-script checks in Chromium on stand-in pages with
+every request answered by the test). **Not run**: the real sites, the phone.

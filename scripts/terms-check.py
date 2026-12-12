@@ -40,7 +40,7 @@ SKIP_FILES = {"BUGS.md", "terms-check.py", "migration-check.js"}  # the migratio
 # (name, pattern, allowed-line pattern or None[, files where this word means something else]).
 # Case-sensitive unless (?i).
 WORDS = [
-    ("kind", r'(?i)\bkinds?\b|KINDS?\b|KIND_|kindOf', r"Be kind", r"\.kt$|\.odin$|test_core\.py$"),
+    ("kind", r'(?i)\bkinds?\b|KINDS?\b|KIND_|kindOf', r"Be kind|WARRANTY OF ANY KIND", r"\.kt$|\.odin$|test_core\.py$"),
     ("siteScript", r"siteScript|site script", None),
     ("site plugin", r"(?i)\bsite plugins?\b|\bAI sites?\b|isSite\b|siteFor\b|siteIdOf\b|setChatSite\b|sitePlugin\b|manifest\.site\b|\bsite\.(switches|input|reply|stop|thinking|chatLinks|strip)\b", None),
     ("switches", r"(?i)\bswitches\b|setSwitch|switchEl|switchOn\b|chatSwitches|setChatSwitch|clearChatSwitches|switchBtn|\.sw\b|\bsw\.", r'role[=:] ?"switch"|"sw"|\.sw\b \{|class: "sw'),
