@@ -747,12 +747,12 @@ Personas section, a page for each persona, "You are: ‹persona›" on top of Se
 "Your name", D23), the chat's persona panel above the card's panel in Quick edit, and its text
 right above the card's text in the same block (D47, D48). SillyTavern personas files come in with
 their pictures (matched by file name) and go out the same way (D49). The screen asks the new
-`persona_get` hook who you are, and puts the name beside your messages (D50; the Iske `pl` look
-hides that caption now, so the check is a todo until Iske shows it). Commands with `slash` show in
+`persona_get` hook who you are, and puts the name beside your messages (D50; Iske 9880f27 shows
+a bubble's caption in the `pl` look when its line has a picture or letter, screen 1.18.1). Commands with `slash` show in
 a list when the message box starts with "/" (runtime-screen 1.18.0); /character and /persona
 (Character card) and /plugin (Plugins 1.3.0, with the plugin guide) send a request in a new chat
 with the profile off, and a reply that holds the thing gets a line under it that opens a preview
 or installs the plugin (D51). `user.name` stays as a hidden setting for the name set before.
-**Checks**: 215 of 216 (1 todo, D50); new: persona_library (D47), persona_chat (D48),
-persona_import (D49), persona_command (D51); D23 and D34 updated with Gtex's words. **Not run**:
-the phone.
+**Checks**: decision checks 47 of 47; new: persona_library (D47), persona_chat (D48),
+persona_caption (D50), persona_import (D49), persona_command (D51); D23 and D34 updated with Gtex's words. **Not run**:
+the full suite after the Iske pin (Gtex 19:30: "Test later"), the phone.
