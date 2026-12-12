@@ -655,3 +655,14 @@ one: the site, card page yes or no, each request of the last read with its answe
 removed), and the site's own fetch and XHR requests. The stand-in platform got `view_set`.
 **Checks**: 199 of 199 (new: D46 in Chromium, the page report on a stand-in PepHop page).
 **Not run**: the phone, the real sites.
+
+**Card sites 1.5.0: the page's own fetch**. Gtex's phone test (14:36-14:41): Chub, WyvernChat,
+PepHop and NyaiMe all failed with "NetworkError"; Character Tavern (same host as its page) got a
+real answer (404). Cause: the page script runs as a content script (ppext page.js, MV2, no host
+permissions), and its plain fetch is not the page's own, so the API hosts on other domains block
+it. Now every request goes with Firefox's `content.fetch` (the page's own, with its origin and
+cookies), the options copied in with `cloneInto`; answers are read as text. Gtex: "Can you do the
+plugin fixes so I can test them?" **Checks**: 70 of 70 card and decision checks; the stand-in
+pages give a `content.fetch` and the checks count that every request went through it. **Not
+run**: the phone, the real sites. Character Tavern's 404 and AI Character Cards' missing button
+wait for page reports.
