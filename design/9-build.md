@@ -564,3 +564,33 @@ are Prism's (8d16fe5, 29cf3e0, cfe9ca1), pulled with `iske_update.py` (the check
   is (M3 disabled). The folder piece takes `$picked` (Iske cfe9ca1: params as modifier sources).
 
 **Checks**: see the commit. **Not run**: anything on the phone.
+
+## Character cards, reminders and the context limit (2026-12-12, D34 to D45)
+
+Gtex's go 06:15 ("Other than that: go"), from Herald's list and Gtex's changes of 12-12.
+
+- **Two passes in `message_build`**: the first measures each block's text; the plugin that answers
+  `limit_get` gives the limit; the second gives each plugin block its `room` (the limit less the
+  others) and all blocks' depth texts and `built` details. The turn keeps `limit`; "Sent with"
+  says how much was made shorter or is over, ⊕ gets a dot, Quick edit's Context limit line shows
+  the numbers. Nothing of a card is cut (Gtex: "no dropping"); card mips come in the next update.
+- **Reminders plugin**: "every N" and "at depth N" left System prompts (they send every message,
+  first only, or off). Old prompts with them, and the Roleplay template's Reminder, become
+  reminders blocks when the app loads (`storage.js` `blocks_migrate`). A reminder sends its own
+  text, or another block's (`reminds`), with a sub-reminder for each detail (`details`).
+- **Context limit plugin**: split out of Memory (Memory 5.0.0 fills its `room`); `memory.budget`
+  becomes `context-limit.max`.
+- **Character card 2.0.0**: the Library's Characters and Lorebooks sections; the card page; the
+  preview; export as PNG (tEXt `chara` and `ccv3`, CRC-32; the PNG's own picture kept at
+  `cards/<id>.png`) or JSON; a chat's card in Quick edit with toggles the chat keeps once changed;
+  no card block = right above your message (`default_place`); the opening as the character's
+  first message, "not sent yet" until your first message; the picture and name before each reply
+  and on ⊕ (`character_get`); post-history instructions at depth 0; World Info import and export;
+  a lorebook you keep goes into a chat from Quick edit (Add a lorebook); Chub in the site view with
+  "Import to PP" (`card-sites-page.js`, handed like a provider's scripts).
+- **Iske** 619f06d (an empty `i@` value draws no icon) and 9ff3f82 (a toggle with a function is
+  usable on its switch), both from Prism for this.
+
+**Checks**: 181 of 181 (card flow 5, card decisions 9, card unit 16), terms check back to the 15
+names that broke the list before. **Not run**: anything on the phone; card sites (the cloud
+cannot reach Chub).

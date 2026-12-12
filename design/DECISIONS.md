@@ -62,7 +62,7 @@ States: **rest** = a chat with saved replies, **writing** = a reply on its way, 
 
 | # | Decision | Since, in whose words | States |
 |---|---|---|---|
-| D23 | Settings shows Profiles, Plugins, Prompt Library, Provider; the rest under a closed Advanced | Gtex 2026-12-11 | rest |
+| D23 | Settings shows Your name (a text field at the top), then Profiles, Plugins, Library, Provider; the rest is under a closed Advanced | Gtex 2026-12-11; 2026-12-12: "We should have a field for the name of the user. Try it on top of settings (editable) for now" | rest |
 | D24 | Appearance (not Look); UI scale 70 and text 14 by default | Gtex 2026-12-11 | rest |
 | D25 | Text fields are M3 filled fields | Gtex 2026-12-09 kept the polish | rest |
 | D26 | Every touch target is at least 48 dp, at any UI scale | M3 and Android; Iske ef34008, 2026-12-11 | all |
@@ -70,7 +70,33 @@ States: **rest** = a chat with saved replies, **writing** = a reply on its way, 
 | D28 | Block lists reorder as a mode: Reorder, then Done | 2026-12-09 | rest |
 | D29 | Plugins: Make a plugin with AI on top | Gtex 2026-12-11 | rest |
 
+## Character cards, reminders and the context limit
+
+The source of the card decisions is Herald's list (`/mnt/project-files/promptpipe/cards/card-decisions-and-gaps.md`): the 11-07 UX SPEC, the 11-28 cut, the 12-11 display decisions. Gtex changed them on 2026-12-12; this list has the newest.
+
+| # | Decision | Since, in whose words | States |
+|---|---|---|---|
+| D34 | Settings › Library has sections that open and close: Prompts, Characters, Lorebooks. A plugin can add a section. Each section has New, Import and Export. Each card has Edit, Duplicate and Delete | Gtex 2026-12-11: "rename prompts library to "library" and have prompts, characters, lorebooks... Etc as collapsible scrollable sections inside it"; "Need an edit and clone option on cards, and create new/add/import/export on the lists" | rest |
+| D35 | The card's picture shows like a person in a chat: the character's opening and each of its replies start with its picture and name, then the provider and model. The picture also shows in the Characters list, the import preview, the card page, the card in Quick edit, and the chat bar. No picture: the first letter of the name | Gtex 2026-12-11: "Yes to character icons", B "(chat bar shows the avatar)"; 2026-12-12: "The character icons should be like a chatter / Not randomly placed", "I didn't say "nowhere else"" | rest |
+| D36 | A chat has its own card. Quick edit shows it below the profile's blocks: picture, name, Edit, Replace, and a toggle for each field and for the lorebook | Gtex 2026-12-11: "cards need their own section then, rather than being a part of the profile. (With an edit and/or replace button)"; 2026-12-12: "Yeah I meant your pick. The profile blocks." | rest |
+| D37 | The profile's Card block sets where the card goes. When the profile has no Card block, the card goes right above your message | Gtex 2026-12-12: "Make the card right above the user message by default" | rest |
+| D38 | A toggle of a card follows the card until you change it in a chat. Then that chat keeps its own value for that toggle | Gtex 2026-12-12: "Toggles always belong to the chat when edited (per toggle)" | rest |
+| D39 | A new chat with a card shows the opening on the AI side, as the character's first message, before you send. It looks "not sent yet" until your first message goes. It goes with the rest of the message then | 11-07 UX SPEC; Gtex 2026-12-12: "First message should be "sketched" from the Ai side, and only sent with the stack when the user sends their own message", "needs to look like "not sent yet" until sent" | rest, writing |
+| D40 | The card page: big picture and name, Add to this profile, Start a new chat with it (you pick an opening), each field with its words and toggle, the lorebook, the words per message, Export as PNG, JSON V2 or JSON V3, Duplicate, Delete | 11-07 UX SPEC ("Card page") | rest |
+| D41 | Import a card from PNG, JSON or a link. A preview comes first: picture, name, format, fields found, lorebook entries, greetings, fields kept as they are, words, a warning above 1,500 words. A name that exists keeps both | 11-07 UX SPEC ("Import"); 11-28 cut | rest |
+| D42 | Reminders is a plugin. A reminder is a block that sends its own text, or the text of another block, every N messages or at depth N. A reminder of a block with details (the card's fields and lorebook) has a sub-reminder for each detail. System prompts send every message, first only, or off | Gtex 2026-12-12: "Split the reminders thing if it's not its own addon and yes apply it to the chacarter cards on the stack (you can have sub-reminders for details. Make the reminders plugin support it)" | rest |
+| D43 | Context limit is a plugin: the largest message, for the profile, also in Quick edit above "Add to your message". Each block gets the room the others leave. Nothing of a card is cut. Sent with tells how much was made shorter or is over; ⊕ shows a dot; the Quick edit line shows the numbers | Gtex 2026-12-12: "we already have plugins for context limit (or maybe split the memory ones to it) and just route through that"; "We need a context limit setting at the bottom of quick edit too (before the add files)"; "And no dropping"; "we need some indicator of how much is dropped because of the context limit (and where to find the context limit setting)" | rest |
+| D44 | Card sites open in PP's site view, with "Import to PP" on a card page, then the preview | Gtex 2026-12-11 (Herald's note: "v1 = site version") | rest |
+| D45 | When the card plugin is not there, the Characters section stays in the Library. It says the plugin is not installed and has a Get button | 11-07 UX SPEC | rest |
+
 ## Parked: agreed, not built yet
+
+- **Card mips** (Gtex 2026-12-12): "Each installed card gets auto mips and those get used. (Should be sectioned like memory. Not summarize the whole thing but start from the bottom) Tho the mips can wait for a next update". The lorebook share of the context limit (off by default, a percentage of the whole message) comes with them: "by default disabled and is a percentage of the whole message unless used".
+- **Lorebook shrinking by priority** (Gtex 2026-12-12): "Shrinking for lorebooks should be a different structure from memory. It should be based on what's low and high priority (high priority needs to be preserved as much as possible)"; "We will need to discuss them later when we get to it".
+- **Context limit per provider** (Gtex 2026-12-12): "Later it should have defaults per provider plugin (and should be noted to auto add preset in the plugin guide)".
+- **Turn into system prompts** (11-07 card page): proposed to drop on 2026-12-12, because reminders do this job. Gtex did not answer. Not built.
+
+## Parked before
 
 None now: D30 to D33, parked on 2026-12-11, were built the same day (Gtex: "Do the parked").
 

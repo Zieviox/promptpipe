@@ -37,6 +37,10 @@ folder; the catalogue only lists signed plugins.
 - `files` load in order: `.js` runs in its own scope, `.css` joins the screen, anything else is
   content you read with `PP.content_read(id, file)`. A provider's `content_script` files are
   handed to the site's page instead (below).
+- `default_place: "message"`: when the profile has no block of your plugin, your `block_text` still
+  runs, and its text goes right above the message (the Character card plugin does this, D37).
+- `details`: a list of `{ key, name }`, the details your `block_text` gives. A reminder of your block
+  (the Reminders plugin) offers a sub-reminder for each.
 - `settings` are `Setting_Def`s: `key`, `type` (`toggle`, `choice` with `choices: [{ value,
   label }]`, `number`, `text`, `list`), `label`, `description`, `default`, and `old_keys` when you
   rename one. A block plugin's settings are kept per profile, a provider's per provider.
@@ -81,7 +85,7 @@ profile's order, each one's output feeding the next.
 
 | Hook | Called with | Returns |
 |---|---|---|
-| `block_text` *send* | `context`: `chat` (the chat's record, its id is `chat.id`; `null` for a chat not made yet), `profile`, `message` (your text, a string), `count`, `first` (true for a chat's first message), `depth` (the "at depth N" prompts), `note(text)` | the block's text, or `{ text, depth_used }` |
+| `block_text` *send* | `context`: `chat` (the chat's record, its id is `chat.id`; `null` for a chat not made yet), `profile`, `block` (your block), `message` (your text, a string), `count`, `first` (true for a chat's first message), `depth` (the "at depth N" texts of all blocks), `built` (each block's text and details so far, by block id), `room` (the characters your text may have under the context limit; `Infinity` with no limit), `note(text)` | the block's text, or `{ text, depth, details, depth_used }`: `depth` a list of `{ number, text, name }` that go N messages up from the newest; `details` a list of `{ key, name, text, on }` that a reminder can send at their own time (list their keys in the manifest's `details`); `depth_used` when you placed the depth texts yourself |
 | `send_before` *send* | the text, `context` (+ `pick: { i, n }` when set to "only the blocks I pick") | the changed text |
 | `reply_after` *send* | the reply (Markdown), `{ chat, notes }` | the reply as shown (push to `notes` to explain) |
 | `chat_route` *send* | `null`, `{ chat, message }` | `{ url: "new" \| <site chat>, provider, profile }` or nothing |
@@ -90,6 +94,8 @@ profile's order, each one's output feeding the next.
 | `chat_section_parse` | the section's text as edited, your data | your new data |
 | `chat_send` (api providers) | the text, `context` + `progress({ reply, thinking })` | `{ reply, thinking, model }` |
 | `model_list` (api providers) | `state`, `chat` | `{ models, model, options }` |
+| `limit_get` | `{}`, `{ chat }` | `{ max }`: the context limit, in characters (the Context limit plugin answers it, D43) |
+| `character_get` | `null`, `{ chat }` | `{ name, picture, opening, sent }`: who speaks for the AI side of the chat (a card's character, D35). The screen puts the picture and name before each reply, and the opening as the first message ("not sent yet" while `sent` is false) |
 | `app_start` | — | — (once, after the app has loaded) |
 
 ## What PP gives you

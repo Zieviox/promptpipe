@@ -100,6 +100,7 @@ in `folders.json`; moving or renaming a folder moves its record. Owner: the runt
 | `diagnostics` | list of `{ at_s, stop, reply_length, thinking_length, replies_shown, view_width, view_height, hidden }` | for waits of 30 s or more: the last changes the page showed, numbers and flags only, never text (UC1) |
 | `parent` | turn id | the message it follows, so a chat is a tree of versions (branches, approved 2026-11-23 in `9-build.md`) |
 | `site_ref` | string | the reply's reference on the site's page (the id around it), to find and switch it there (`4-ports.md`: `site_regenerate`, `site_version_set`) |
+| `limit` | `{ max, size, cut, over }` or null | the context limit when it went (D43, Gtex 2026-12-12): `max` the limit, `size` the message's characters, `cut` how many the blocks gave up to fit, `over` how many it was still over. Sent with, the ⊕ dot and Quick edit's Context limit line read it |
 
 A plugin's data for a chat is in the chat's data folder, `<plugin id>.json`, keyed by turn when it
 needs to be: one place, not a field on every turn.
@@ -118,6 +119,21 @@ it is derived from the profiles (not stored).
 owns it) and `data` (the plugin's own shape). All in `library.json`, beside `prompts.json`. Owner:
 the plugin named in `plugin`, through `PP` (`record_create`, `record_set`, `record_delete`). The
 app only keeps and saves them; it never reads `data`.
+
+The Character card plugin (`cards`, D34 to D45) keeps two types: `card` (`data`: `{ format, data,
+picture, off }`: the card spec's own `data` kept as it came, its `picture` (a data URL), and `off`, the
+field keys and `lorebook` it does not send by default) and `lorebook` (the same shape with no fields:
+`{ format: "Lorebook", data: { name, character_book } }`). A PNG card's own file is kept for export at
+`cards/<id>.png` in the app folder. The card spec's words are kept: `first_mes` and
+`alternate_greetings` are what the screen calls the **opening**s; `character_book` is the lorebook
+with its `entry`s; `world_info` is SillyTavern's lorebook file (`entries` keyed by number).
+
+**`Card_Use`**: what a chat uses of a card or a lorebook, in the chat's data for `cards`
+(`{ cards: [Card_Use] }`): `card` (the item's id), `toggles` (only the toggles this chat changed,
+`{ key: boolean }`, D38), `opening` (the number of the opening picked, D40), `opened` (true once the
+opening went with the chat's first message, D39). A chat not made yet keeps its pick in the State
+(`cards_new`). The chat's **character** is its card's: its name and picture start the opening and
+each reply (D35), from the `character_get` hook.
 
 **Linked or own (D8)**: where a value comes from when a chat doesn't set its own. The effective value
 is computed (`value_get`, a pure function), never stored.
@@ -168,8 +184,10 @@ sets; the rest are linked to the plugin's defaults, D8). Its blocks and groups a
 | `text_block` | string | which of the plugin's text blocks, if it has several |
 | `scope` | `"above"` · `"message"` · `"picked"` | what a plugin works on |
 | `picked` | list of block ids | for `"picked"` |
-| `send` | `"every"` · `"first"` · `"every_n"` · `"depth"` · `"off"` | when a System prompt is sent |
+| `send` | `"every"` · `"first"` · `"off"` | when a System prompt is sent; a `reminders` block also has `"every_n"` and `"depth"` (D42). Older `"every_n"` and `"depth"` prompts become reminders when the app loads them |
 | `number` | number | for `"every_n"` and `"depth"` |
+| `reminds` | block id | a `reminders` block that sends another block's text again (D42) |
+| `details` | list of `{ key, send, number }` | a reminder's sub-reminders: when each **detail** of the reminded block goes (`send`: `"with"` the whole reminder, `"every_n"`, `"depth"`, `"off"`) |
 | `on` | boolean | the profile's default toggle |
 | `group` | group id or `""` | |
 
@@ -215,6 +233,8 @@ and may show or copy it (UC37).
 | `provider` | `Provider_Def` | for providers |
 | `order` | number | load order of runtime plugins |
 | `guide` | path | its guide (UC39) |
+| `default_place` | `"message"` | where its text goes when the profile has no block of it: right above your message (D37) |
+| `details` | list of `{ key, name }` | the details its `block_text` gives, by key; a reminder of its block offers a sub-reminder for each (D42) |
 
 **`Provider_Def`**: (web or api is the plugin's tags, not repeated here) `accepts` (`{ types: list of MIME patterns, max:
 number }`, UC48); for web: `url`, `chat_urls` (patterns of a site chat's address), `selectors`
@@ -352,7 +372,8 @@ function (the only writer).
   they're about (`file_write`, `site_send`). No per-topic ports, no port names to learn (stage 4).
 - **Events**: past tense (`job_received`, `back_pressed`) or `_changed` (`reply_changed`).
 - **Hooks**: named by their place in a sequence, noun first: `send_before`, `reply_after`,
-  `block_text`, `chat_route`, `turn_render`, `toggle_render`, `menu_items` (the ⋯ menu, Quick edit's
+  `block_text`, `chat_route`, `turn_render`, `toggle_render`, `limit_get` (the context limit, D43),
+  `character_get` (who speaks for the AI side of a chat: `{ name, picture, opening, sent }`, D35), `menu_items` (the ⋯ menu, Quick edit's
   entries and a reply's actions, each item saying its place), `chat_section_format` and
   `chat_section_parse` (a plugin's folded section of the readable chat file, and reading an edit of
   it back, D1).
@@ -410,7 +431,8 @@ and its parts (`sheet`, `drawer`, `menu`, `toast`, `dialog`, `item`), `theme`, `
 `commit`, `view` (the site view), `content` (what's exported), `chat_section` (a plugin's part of the readable chat file), `picker` (the system's file
 picker), `clipboard`, `url`, `vibration`, `bars` (the system bars), `storage`, `storage_access`,
 `service` (the background service), `api_token`, `chats_folder`, `chat_data`, `catalogue`,
-`library` (what plugins keep for all chats), `card` (a character card kept in the library) with its `lorebook`, `entry`, `field`, `picture`, `summary`, `extra` (a card's data nothing uses, kept), `macro` (`{{char}}`), `excerpt`, `png`, `bytes`, `text`, `record` (any record of a collection), `collection`, `popup` (a sign-in window a site opens),
+`library` (what plugins keep for all chats), `card` (a character card kept in the library) with its `lorebook`, `entry`, `field`, `picture`, `summary`, `extra` (a card's data nothing uses, kept), `macro` (`{{char}}`), `excerpt`, `png`, `bytes`, `text`,
+`preview` (a card before it is added, D41), `character` (a card's character, D35), `opening` (a card's greeting), `reminder` (D42), `detail` (a block's part that a reminder can send at its own time; Gtex 2026-12-12: "sub-reminders for details"), `limit` (the context limit, D43), `room` (what a block may fill under the limit, as Memory's word), `depth` ("at depth N": N messages up from the newest), `count` (the number of a chat's messages, as `block_text` gets it), `note` (a line of "Sent with"), `bar` (the chat bar, the message box's row), `caption` (the line above a reply: M3's word), `chunk` and `crc` (a PNG's parts and their check, the PNG standard's words), `base64`, `chub` (Chub, a card site, D44), `record` (any record of a collection), `collection`, `popup` (a sign-in window a site opens),
 `report` (the page report), `share` (what another app shares in), `back` (the Back button), `value` (a
 choice's effective value, linked or own, D8).
 
