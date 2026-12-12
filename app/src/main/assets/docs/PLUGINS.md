@@ -72,7 +72,10 @@ PP.plugin_set({ hooks: { reply_after } });
   Run from Find or your plugin's page, a `"Block"` or `"Profile"` command gets the open chat's
   profile (no `block`). A command only a dialog runs (its `command`) takes `place: ""`, so it
   stays out of the menus; so do the taps of your own screen: those are `screen.functions`, not
-  commands;
+  commands. A command with `slash: "<word>"` is also in the message box's command list: type
+  `/` and the list shows the commands that start with what you typed; tap one, write after the
+  word and send. The message is not sent to the AI: `run` gets `{ text, attachments }` (the text
+  after the word, D51);
 - `screen`: `{ data, functions }` for your own screens (below);
 - `functions`: shared with other plugins as `PP.<name>`;
 - `events`: `{ event_name: handler }` (`http_received`, `share_received`, `page_changed`,
@@ -96,6 +99,7 @@ profile's order, each one's output feeding the next.
 | `model_list` (api providers) | `state`, `chat` | `{ models, model, options }` |
 | `limit_get` | `{}`, `{ chat }` | `{ max }`: the context limit, in characters (the Context limit plugin answers it, D43) |
 | `character_get` | `null`, `{ chat }` | `{ name, picture, opening, sent }`: who speaks for the AI side of the chat (a card's character, D35). The screen puts the picture and name before each reply, and the opening as the first message ("not sent yet" while `sent` is false) |
+| `persona_get` | `null`, `{ chat }` | `{ name, picture }`: who you are in the chat (a persona, D47). The screen puts the picture and name beside your messages (D50) |
 | `app_start` | — | — (once, after the app has loaded) |
 
 ## What PP gives you
