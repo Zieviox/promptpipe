@@ -613,8 +613,9 @@ plugin, Card sites 1.1.0 (`card-sites`). Merged as cards 2.1.1 and card-sites 1.
   a card from Chub's data had no opening. 14 names renamed to the term list. `"order": 60`, so
   Card sites loads after the Character card plugin and its Library section comes last. The
   export toasts give the full path (Gtex could not find the export folder).
-- **Open for Gtex**: the app's second try sends Chub's own Origin and Referer after Chub refused
-  the app. That goes against "no bot-protection bypass"; decision card in Spec Ops' thread.
+- **Gtex's choice (13:06)**: the app's second try sent Chub's own Origin and Referer after Chub
+  refused the app, against "no bot-protection bypass". Gtex chose "Only the page reads": removed
+  in Card sites 1.2.1.
 
 **Checks**: 188 of 188 (Card sites unit 6, D44 check on the real app). **Not run**: anything on
 the phone; the sites (the cloud cannot reach them).
