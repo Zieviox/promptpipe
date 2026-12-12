@@ -630,3 +630,15 @@ get, the app gets with an ordinary request. Chub's pattern takes any subdomain (
 `wyvern` joins the term list; the terms check allows the licence's "WARRANTY OF ANY KIND".
 **Checks**: 197 of 197 (new: 5 unit, 4 page-script checks in Chromium on stand-in pages with
 every request answered by the test). **Not run**: the real sites, the phone.
+
+**Gtex's notes (14:01): profiles, card sites, titles (Card sites 1.3.0, the screen 1.13.0 and
+1.14.0)**. "Changing profile should happen in the quick menu directly (drop down)": Quick edit's
+profile line was already a `cd`; Iske dcf8060 (Prism) makes `cd` an M3 exposed dropdown menu, and
+a line with its own tap under it is a menu action after a divider. "We have no way of making a new
+profile": `profile_add` makes a profile from the Plain template with a free name ("New profile",
+"New profile 2", …) and opens its page; from Quick edit's menu it also becomes the chat's profile.
+It is on the Profiles page, in Quick edit's profile menu and in the Edit profile page's menu.
+"Sites should be on the same page": the card sites are lines in the Library's Card sites section
+(D44). "Titles need to look cleaner instead of like a button": Iske dcf8060 gives section headers
+no filled box. **Checks**: 197 of 197; the menu in Chromium (pick a profile; New profile from the
+menu makes it the chat's profile and opens its page). **Not run**: the phone.
