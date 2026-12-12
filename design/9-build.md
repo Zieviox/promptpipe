@@ -681,3 +681,24 @@ window (the app hands the script again at each hello: the report saw an empty li
 `tavern`, `aicc` added (card-fetcher's names). **Checks**: 75 of 75 card, decision and name
 checks (new: Tavern page data, Tavern picture after a failed data read, AICC fields, AICC field
 names, the page's note in the message). **Not run**: the real sites, the phone.
+
+**One reply from Send to saved, part 2 (Gtex 2026-12-12 16:40-16:48)**. Gtex on alpha6: "Why
+does it gray out the options?", "yes I want the options because I don't always want to regen just
+to retrieve a reply that didn't come through", "The reply is clearly using 2 screens. The text is
+completely off between the loading and final", "Stop trying to cherry pick details". Cause: a
+reply on its way and a saved reply were 2 records filled by 2 reads. On the page, the live update
+took the element's plain text (with the thinking in it) while the final read made Markdown; the
+live update had no model. In the app, the send's view took the chat's model, no message blocks
+or notes, and the chat's tags only. Now (runtime-site 1.1.0, runtime-send 1.3.0, runtime-screen
+1.16.0): the page reads the live reply with `reply_format` (the one text path, `markdown_get`,
+which no longer falls back to the whole element) and sends the model it shows; the send keeps
+what its message carried (`built_get`) at once, and the send's view and the saved turn take the
+model, tags and blocks from the same functions (`reply_model_get`, `reply_tags_build`). Every
+action works while the reply is written: Send again stops the page's wait and sends again
+(`version_send`), Add tag keeps the tag with the send (`send_tag_add`), More opens the reply's
+sheet (Check takes the page's reply while it's written and ends the wait; nothing found leaves
+it). Only the version arrows wait for the saved reply. Reply plugins (`reply_after`, such as
+Base64 decode) still run only at save, so their change shows then. **Checks**: 205 of 205; new:
+D11 on a site (the reply while written and the saved reply, part by part, with a model the page
+shows and a tag added while written; it fails on the old send code), test_live "the live reply
+is read as the saved one" (fails on the old page code). **Not run**: the phone, the real sites.

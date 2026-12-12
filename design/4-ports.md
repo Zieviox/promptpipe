@@ -55,6 +55,7 @@ model, options and toggles, D8),
 | `message_build` | profile, chat → the text that would be sent | S, P, A | UC1, UC25 |
 | `send_stop` | send → done | S, P | UC3 |
 | `failure_resolve` | send, choice (`retry` · `check` · `edit` · `dismiss`) → done | S | UC4 |
+| `version_send` | send → done (while its reply is written: the page's wait ends, the message goes again as a new version) | S | UC2, D11 |
 | `attachment_add` | chat, files → the draft's attachments | S | UC48 |
 | `model_list` | chat → models, the page's model, and the provider's options with their states | S | UC10 |
 | `site_chat_open` | provider, url → chat | S | UC13 |
@@ -150,7 +151,7 @@ single stages of it (UC42.7).
 | Event | From | Data | Listened to by |
 |---|---|---|---|
 | `page_changed` | platform (with what the page script reports) | page, status (`loading` · `ready`: the chat box shows · `busy` · `failed` · `closed`: the page is gone), popup (a sign-in window open or closed, #244), url, title, error (an `Error`: no connection, address not found, certificate refused) | application (UC12, #241) |
-| `reply_changed` | page script | page, text and thinking so far, status (`streaming` · `finished` · `failed`), error (an `Error`) | application (UC1, UC1.5) |
+| `reply_changed` | page script | page, text (Markdown, read as the final answer is) and thinking so far, the model the page shows, status (`streaming` · `finished` · `failed`), error (an `Error`) | application (UC1, UC1.5, D11) |
 | `http_received` | platform | request, the part received | application, plugins (UC15) |
 | `share_received` | platform | text or files | application (UC14, UC48) |
 | `back_pressed` | platform | — (answered: handled or not) | screen (R5) |
