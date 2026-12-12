@@ -666,3 +666,18 @@ plugin fixes so I can test them?" **Checks**: 70 of 70 card and decision checks;
 pages give a `content.fetch` and the checks count that every request went through it. **Not
 run**: the phone, the real sites. Character Tavern's 404 and AI Character Cards' missing button
 wait for page reports.
+
+**Card sites 1.6.0: Gtex's page reports (15:41)**. Character Tavern's `/api/character/` answers
+404: the site (SvelteKit) now gives the card in its own page data,
+`/character/<path>/__data.json` ("devalue" format: a flat list, values named by index), read by
+`page_data_read`; a failed data read no longer stops the card picture, and the message gives the
+page's note. AI Character Cards moved to `/cards/<number>` with an API
+(`api.aicharactercards.com/api/cards/<n>/versions/<v>/fields`); the version comes from the
+page's own requests, else from the card's data. Its field names are NOT KNOWN (no answer seen):
+each card field takes the first of a list of possible names, and the page report now lists each
+JSON answer's keys, so the next report shows them. Report addresses are cut with plain text work
+(on the phone the URL object let the query values through). The request list is on the page's
+window (the app hands the script again at each hello: the report saw an empty list). Nouns
+`tavern`, `aicc` added (card-fetcher's names). **Checks**: 75 of 75 card, decision and name
+checks (new: Tavern page data, Tavern picture after a failed data read, AICC fields, AICC field
+names, the page's note in the message). **Not run**: the real sites, the phone.
