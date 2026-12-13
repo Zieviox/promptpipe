@@ -68,7 +68,8 @@ PP.plugin_set({ hooks: { reply_after } });
   `place` puts them on a page (see the box at the top): `"Block"` (the block's page: Edit profile ›
   the block; `data` is `{ chat, profile, block }`), `"Profile"` (your plugin's panel on the
   profile page; `data` is `{ chat, profile }`), `"Chat"` (the chat's sheet; `data` is `{ chat }`,
-  the chat's id), `"Reply"` (a reply's ⋯ sheet; `data` is `{ turn }`), `"Settings › <section>"`.
+  the chat's id), `"Reply"` (a reply's ⋯ sheet; `data` is `{ turn }`; from Find, the open chat's
+  newest reply), `"Settings › <section>"`.
   Run from Find or your plugin's page, a `"Block"` or `"Profile"` command gets the open chat's
   profile (no `block`). A command only a dialog runs (its `command`) takes `place: ""`, so it
   stays out of the menus; so do the taps of your own screen: those are `screen.functions`, not
@@ -123,7 +124,9 @@ profile's order, each one's output feeding the next.
 - **The screen**: `PP.toast(text, error)`, `PP.dialog_open({ title, value, ok, choices, command, data })` (its
   command runs with `data` plus `value`, the text typed, and `choice`, the button),
   `PP.sheet_open(group, data)`, `PP.sheet_top_get(state)` (the sheet on top: `{ name, data }`),
-  `PP.sheet_close()`, `PP.command_run(id, data)`.
+  `PP.sheet_close()`, `PP.command_run(id, data)`, `PP.busy_run(name, work)` (the loading bar
+  while the promise `work` runs over 0.3 s, and a message if it fails, D54; your screen's taps
+  already get this).
 - **The chat open now**: `PP.chat_get(state)` (its record, or `null`).
 - **Your plugin's page** (Settings › Plugins › your plugin) shows its settings (plugin.json) and
   its commands that have a `place`, so everything it adds is in one place. A block plugin's

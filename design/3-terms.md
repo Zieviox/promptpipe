@@ -303,7 +303,8 @@ function (the only writer).
   mode), `tour` (`{ place, stop }`), `composer` (`{ expanded }`), `unfolded` (the ids you unfolded, Q5),
   `scroll` (map place → position, so each place comes back where you left it, UC8), `unseen`
   (map chat → the first new reply's turn id, for "↓ 1 new", UC8), `toasts` (list of
-  `{ id, text, error }`: `error` is the `Error` when the toast reports one).
+  `{ id, text, error }`: `error` is the `Error` when the toast reports one), `busy` (the screen
+  functions whose work has run for over 0.3 s: the page shows the loading bar, D54).
 - **`Command`**: one action the person can take (screen data): `id`, `label`, `icon`, `key`,
   `when`, `handler`. The one table menus, keys, help and the tour read.
 

@@ -756,3 +756,28 @@ or installs the plugin (D51). `user.name` stays as a hidden setting for the name
 **Checks**: decision checks 47 of 47; new: persona_library (D47), persona_chat (D48),
 persona_caption (D50), persona_import (D49), persona_command (D51); D23 and D34 updated with Gtex's words. **Not run**:
 the full suite after the Iske pin (Gtex 19:30: "Test later"), the phone.
+
+**Phone notes of 2026-12-13 (Gtex 07:42 to 07:47; "They all look good" to Spec Ops' proposals)**.
+(1) Qwen kept showing Update and nothing changed. Most likely cause: a copy of Qwen Chat of your
+own. Your own copy runs first (core `copy_running`), so the update went into a copy that never
+runs, and nothing said so. Now Update leaves your own copy alone and names it in a dialog,
+"Replace your copy?"; yes removes it and installs the update (D53, runtime-plugins 1.4.0, screen).
+(2) The AI's plugin or card came back, but nothing installed it. Cause: Turndown fences only
+`<pre><code>`; the sites draw code otherwise (DeepSeek: a `<pre>` of spans; Qwen loads a code
+editor, Monaco, whose lines are placed by `top` and spaced with no-break spaces). So the reply's
+JSON became escaped plain text. Now any `<pre>` and any Monaco editor come in as a fence, as the
+site wrote it (`code_read`, runtime-site 1.3.0). The Qwen shape is from Monaco's own structure,
+not yet from a Qwen page code. Every reply's ⋮ menu also has Install as a plugin, Add to
+Characters and Add to Personas, which say why when the reply holds none (D52; from Find, the
+open chat's newest reply). (3) A tap whose work runs over 0.3 s puts its name on `ui.busy`, and the
+loading bar runs on the top-most open page (D54; Iske 53da742 `busy()`); a tap that fails now
+says so in a message (it was only logged); `PP.busy_run` is there for plugins. (4) Text fields
+grow to 8 lines, ⤢ shows one full screen and Back closes it first (D55, Iske 4d50676); code
+blocks show their language and Copy, tables sit in a box that scrolls across (D56); the old
+markdown-it fence override (a Copy button with no handler) is gone. Grids: Iske has them
+(`L -- gr`, `gr2`, `ax`), the spelling waits for Gtex. **Checks**: D52 (the menu, its reasons, from Find), D53 (test_plugins: asks, then
+replaces; fails on the old code), site code blocks (DeepSeek, Monaco and plain shapes; fails on
+the old code), D54 (no bar under 0.3 s, the bar after, gone at the end, a failure said), D55
+(grows, Back closes the full field first), D56 (language, Copy copies the code only, the table's
+box); flow tests moved to the field's new element (textarea). **Not run**: the phone, the real
+sites.
